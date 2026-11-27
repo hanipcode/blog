@@ -19,7 +19,7 @@ export const profileByLocale = {
     hero: {
       headline: "I build products users love and systems teams can scale.",
       introduction:
-        "I work across the stack and shape foundations and culture that help the product and the team scale.",
+        "My name is Hanif. I lead the frontend team at Xenith, and I'm exploring AI engineering while building Supernala, a platform for Grok-like bots. I'm also training to become a design engineer.",
       availability:
         "Open to lead engineering roles and selected consulting work",
       reach:
@@ -183,7 +183,7 @@ export const profileByLocale = {
       headline:
         "Saya membangun produk yang disukai pengguna dan sistem yang skalabel.",
       introduction:
-        "Saya bekerja di seluruh stack serta membentuk fondasi dan budaya yang membantu produk dan tim berkembang.",
+        "Nama saya Hanif. Saya memimpin tim frontend di Xenith, dan sedang mendalami AI engineering sambil membangun Supernala, platform bot seperti Grok. Saya juga sedang berlatih menjadi design engineer.",
       availability:
         "Terbuka untuk peran lead engineering dan proyek konsultasi pilihan",
       reach:
