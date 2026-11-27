@@ -766,6 +766,12 @@ input {
 }
 
 /* Midtrans: Rails to React, as die-cut stickers joined by a dashed path */
+/* The stickers sit close to the room instead of in a wide phone-sized column. */
+[data-showcase="midtrans"] .showcase-stage {
+  grid-template-columns: minmax(0, 1fr) 12rem;
+  gap: 0.5rem;
+}
+
 .mt-migration {
   position: relative;
   width: 100%;
@@ -942,8 +948,12 @@ input {
     width: min(13.5rem, 62vw);
   }
 
+  [data-showcase="midtrans"] .showcase-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .mt-migration {
-    width: min(15rem, 75vw);
+    width: min(13rem, 65vw);
   }
 }
 
