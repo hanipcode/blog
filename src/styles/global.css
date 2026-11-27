@@ -1276,7 +1276,8 @@ a.intro-brand:hover .intro-brand-name {
   text-wrap: balance;
 }
 
-.showcase-project {
+.showcase-project,
+.showcase-name {
   color: var(--ink);
 }
 

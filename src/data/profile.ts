@@ -54,7 +54,7 @@ export const profileByLocale = {
       },
       hlwint: {
         caption:
-          "Hanif's career started at {project}, a live-streaming app for Myanmar: bringing live video to React Native while React Native was still young, and porting the beauty filter to a native iOS module.",
+          "Hanif started his career at {project}, a live-streaming app for Myanmar: bringing live video to React Native while React Native was still young, and porting the beauty filter to a native iOS module.",
         meta: "HlwintLive · First role",
         roomLabel:
           "A torn cardboard diorama: on one side a young woman streams live from her bedroom; on the other, friends at a Myanmar teashop watch her on a phone, and paper hearts float across the tear",
@@ -218,7 +218,7 @@ export const profileByLocale = {
       },
       hlwint: {
         caption:
-          "Karier Hanif dimulai di {project}, aplikasi live streaming untuk Myanmar: membawa siaran video langsung ke React Native saat React Native masih sangat awal, dan memindahkan filter kecantikannya ke modul iOS native.",
+          "Hanif memulai kariernya di {project}, aplikasi live streaming untuk Myanmar: membawa siaran video langsung ke React Native saat React Native masih sangat awal, dan memindahkan filter kecantikannya ke modul iOS native.",
         meta: "HlwintLive · Peran pertama",
         roomLabel:
           "Diorama kardus yang robek: di satu sisi seorang perempuan siaran langsung dari kamarnya; di sisi lain, teman-teman di kedai teh Myanmar menontonnya lewat ponsel, dan hati dari kertas melayang melintasi robekan",

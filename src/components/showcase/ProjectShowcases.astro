@@ -12,6 +12,8 @@ interface Props {
 
 const { locale } = Astro.props;
 const profile = profileByLocale[locale];
+// "Hanif" in a caption gets the same ink and dashed underline as in the intro.
+const splitName = (text: string) => text.split(/(Hanif)/);
 const hireUrl = `mailto:${identity.email}?subject=${encodeURIComponent(profile.hireSlot.subject)}`;
 // In career order. Only the selected project's scene loads; the rest load when picked.
 const projects = [
@@ -59,7 +61,7 @@ const projects = [
       const [before, after] = copy.caption.split('{project}');
       return (
         <p class="showcase-caption" data-caption={id} hidden={index !== 0}>
-          {before}<span class="showcase-project">{name}</span>{after}
+          {splitName(before).map((part) => (part === 'Hanif' ? <span class="ink-mark showcase-name">{part}</span> : part))}<span class="showcase-project">{name}</span>{splitName(after).map((part) => (part === 'Hanif' ? <span class="ink-mark showcase-name">{part}</span> : part))}
           <span class="showcase-meta">{copy.meta}</span>
         </p>
       );
