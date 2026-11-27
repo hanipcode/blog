@@ -12,21 +12,17 @@ const sharedMetrics = ["10+", "1M", "40%", "3+"] as const;
 
 export const profileByLocale = {
   en: {
+    role: "Lead Software Engineer",
     metaTitle: "Muhammad Hanif | Lead Software Engineer",
     metaDescription:
       "Lead software engineer building products users love and scalable foundations across frontend, backend, and engineering teams.",
     hero: {
-      eyebrow: "Lead software engineer / Jakarta",
       headline: "I build products users love and systems teams can scale.",
       introduction:
         "I work across the stack and shape foundations and culture that help the product and the team scale.",
-      primaryCta: "See selected work",
-      secondaryCta: "Start a conversation",
       socialLabel: "Professional profiles",
       availability:
         "Open to lead engineering roles and selected consulting work",
-      mapLabel: "What I build",
-      mapHint: "Frontend / backend / teams",
     },
     metricsLabel: "Selected career outcomes",
     metrics: [
@@ -37,14 +33,9 @@ export const profileByLocale = {
     ],
     work: {
       eyebrow: "Selected work",
-      title: "Better products. Stronger foundations.",
-      introduction:
-        "Three examples of improving the experience for users and the foundations that help teams keep shipping.",
       problem: "What was needed",
       response: "What I changed",
       result: "What improved",
-      outcome: "Impact",
-      systemPath: "How it connects",
       tagsLabel: "Technologies and disciplines",
     },
     caseStudies: [
@@ -61,12 +52,6 @@ export const profileByLocale = {
           "Built Xenith UI, the frontend monorepo, engineering standards, and CI/CD; managed frontend delivery through S3, CloudFront, and Route53; and added Node.js BFF APIs.",
         result:
           "Three products now share the same design system, monorepo, standards, and release foundations, giving engineers one place to maintain the frontend platform.",
-        outcome: "Building the team and the product from the groundwork into scale",
-        diagram: [
-          "2 dashboards + end-user product",
-          "Xenith UI + monorepo",
-          "CI/CD + AWS edge + Node.js BFF",
-        ],
         tags: ["Design system", "Monorepo", "Node.js BFF", "CloudFront"],
       },
       {
@@ -82,8 +67,6 @@ export const profileByLocale = {
           "Led five engineers and built the frontend multiversion library and Webpack foundation so regions could release independently with lighter bundles.",
         result:
           "Supported one million daily users at peak, reduced bundle size by 40 percent, and reduced deployments blocked by active campaigns by 50 percent.",
-        outcome: "1M daily users / 40% smaller bundle",
-        diagram: ["Regional builds", "Version router", "Independent releases"],
         tags: ["React", "Webpack", "Delivery systems", "Leadership"],
       },
       {
@@ -98,40 +81,11 @@ export const profileByLocale = {
           "Built bridge components for React inside Rails, contributed Asphalt design-system components, replaced CRA with custom Webpack, improved CI/CD, and guided frontend testing practices.",
         result:
           "The team could introduce React incrementally without disrupting merchant workflows or stopping feature delivery in the existing product.",
-        outcome: "React migration without disrupting merchants",
-        diagram: [
-          "Rails merchant dashboard",
-          "React bridge + Asphalt",
-          "Incremental modernization",
-        ],
         tags: ["React", "Rails", "Webpack", "Design system"],
       },
     ],
-    workingRange: {
-      items: [
-        {
-          title: "Product experiences",
-          tools: "React, React Native, design systems",
-        },
-        {
-          title: "Frontend foundations",
-          tools: "Monorepos, standards, CI/CD",
-        },
-        {
-          title: "Backend and APIs",
-          tools: "Node.js BFFs, APIs, SQL",
-        },
-        {
-          title: "Engineering teams",
-          tools: "Technical direction, mentoring, delivery",
-        },
-      ],
-    },
     consulting: {
       eyebrow: "Consulting",
-      title: "Focused work. Meaningful improvements.",
-      introduction:
-        "I work with product teams on focused improvements across product interfaces, engineering foundations, delivery, and team practices.",
       items: [
         {
           company: "Ieko Media",
@@ -171,10 +125,6 @@ export const profileByLocale = {
     },
     career: {
       eyebrow: "Career",
-      title: "A decade across products, platforms, and teams.",
-      introduction:
-        "Recent roles are shown in detail; earlier work traces the path from mobile SDKs to technical leadership.",
-      earlierLabel: "Earlier work",
       items: [
         {
           company: "Xenith",
@@ -210,40 +160,30 @@ export const profileByLocale = {
     },
     writing: {
       eyebrow: "Writing",
-      title: "Notes from the workbench.",
-      introduction:
-        "Experiments, systems, and lessons that became clearer once written down.",
       viewAll: "Browse every article",
       empty: "New essays are being drafted. The archive will live here.",
     },
     contact: {
       eyebrow: "Start a conversation",
-      title: "Building a product that needs to scale?",
       description:
         "I’m open to lead engineering roles and selected consulting work across frontend, backend, platform foundations, and delivery.",
-      action: "Email me",
-      emailLabel: "Or email directly",
       copyEmail: "Copy email address",
       copied: "Email copied",
     },
   },
   id: {
+    role: "Lead Software Engineer",
     metaTitle: "Muhammad Hanif | Lead Software Engineer",
     metaDescription:
       "Lead software engineer yang membangun produk yang disukai pengguna dan fondasi yang skalabel di frontend, backend, dan tim engineering.",
     hero: {
-      eyebrow: "Lead software engineer / Jakarta",
       headline:
         "Saya membangun produk yang disukai pengguna dan sistem yang skalabel.",
       introduction:
         "Saya bekerja di seluruh stack serta membentuk fondasi dan budaya yang membantu produk dan tim berkembang.",
-      primaryCta: "Lihat karya pilihan",
-      secondaryCta: "Mulai percakapan",
       socialLabel: "Profil profesional",
       availability:
         "Terbuka untuk peran lead engineering dan proyek konsultasi pilihan",
-      mapLabel: "Yang saya bangun",
-      mapHint: "Frontend / backend / tim",
     },
     metricsLabel: "Hasil pilihan sepanjang karier",
     metrics: [
@@ -254,14 +194,9 @@ export const profileByLocale = {
     ],
     work: {
       eyebrow: "Karya pilihan",
-      title: "Produk yang lebih baik. Fondasi yang lebih kuat.",
-      introduction:
-        "Tiga contoh peningkatan pengalaman pengguna dan fondasi yang membantu tim terus mengembangkan produk.",
       problem: "Yang dibutuhkan",
       response: "Yang saya ubah",
       result: "Yang membaik",
-      outcome: "Dampak",
-      systemPath: "Bagian yang terhubung",
       tagsLabel: "Teknologi dan disiplin",
     },
     caseStudies: [
@@ -278,12 +213,6 @@ export const profileByLocale = {
           "Membangun Xenith UI, monorepo frontend, standar engineering, dan CI/CD; mengelola delivery frontend melalui S3, CloudFront, dan Route53; serta menambahkan BFF API dengan Node.js.",
         result:
           "Tiga produk kini memakai design system, monorepo, standar, dan fondasi rilis yang sama sehingga engineer memiliki satu tempat untuk memelihara platform frontend.",
-        outcome: "Membangun tim dan produk dari fondasi hingga berkembang dalam skala besar",
-        diagram: [
-          "2 dashboard + produk end-user",
-          "Xenith UI + monorepo",
-          "CI/CD + AWS edge + BFF Node.js",
-        ],
         tags: ["Design system", "Monorepo", "BFF Node.js", "CloudFront"],
       },
       {
@@ -299,8 +228,6 @@ export const profileByLocale = {
           "Memimpin lima engineer serta membangun library multiversi frontend dan fondasi Webpack agar setiap region dapat merilis secara mandiri dengan bundle yang lebih ringan.",
         result:
           "Mendukung satu juta pengguna harian di puncak, mengurangi ukuran bundle sebesar 40 persen, dan mengurangi deployment yang terhambat campaign aktif sebesar 50 persen.",
-        outcome: "1 juta pengguna / bundle 40% lebih kecil",
-        diagram: ["Build regional", "Router versi", "Rilis independen"],
         tags: ["React", "Webpack", "Sistem delivery", "Leadership"],
       },
       {
@@ -315,40 +242,11 @@ export const profileByLocale = {
           "Membangun komponen jembatan React di dalam Rails, berkontribusi pada komponen Asphalt, mengganti CRA dengan Webpack khusus, memperbaiki CI/CD, dan membimbing praktik testing frontend.",
         result:
           "Tim dapat memperkenalkan React secara bertahap tanpa mengganggu workflow merchant atau menghentikan delivery fitur pada produk yang ada.",
-        outcome: "Migrasi React tanpa mengganggu merchant",
-        diagram: [
-          "Dashboard merchant Rails",
-          "Jembatan React + Asphalt",
-          "Modernisasi bertahap",
-        ],
         tags: ["React", "Rails", "Webpack", "Design system"],
       },
     ],
-    workingRange: {
-      items: [
-        {
-          title: "Pengalaman produk",
-          tools: "React, React Native, design system",
-        },
-        {
-          title: "Fondasi frontend",
-          tools: "Monorepo, standar, CI/CD",
-        },
-        {
-          title: "Backend dan API",
-          tools: "BFF Node.js, API, SQL",
-        },
-        {
-          title: "Tim engineering",
-          tools: "Arahan teknis, mentoring, delivery",
-        },
-      ],
-    },
     consulting: {
       eyebrow: "Konsultasi",
-      title: "Kerja terarah. Peningkatan yang bermakna.",
-      introduction:
-        "Saya membantu tim produk melakukan peningkatan terarah pada antarmuka produk, fondasi engineering, delivery, dan cara kerja tim.",
       items: [
         {
           company: "Ieko Media",
@@ -389,10 +287,6 @@ export const profileByLocale = {
     },
     career: {
       eyebrow: "Karier",
-      title: "Satu dekade bersama produk, platform, dan tim.",
-      introduction:
-        "Peran terbaru ditampilkan lebih rinci; pekerjaan sebelumnya menunjukkan perjalanan dari mobile SDK hingga leadership teknis.",
-      earlierLabel: "Pengalaman sebelumnya",
       items: [
         {
           company: "Xenith",
@@ -428,19 +322,13 @@ export const profileByLocale = {
     },
     writing: {
       eyebrow: "Tulisan",
-      title: "Catatan dari meja kerja.",
-      introduction:
-        "Eksperimen, sistem, dan pelajaran yang menjadi lebih jelas setelah dituliskan.",
       viewAll: "Lihat semua tulisan",
       empty: "Esai baru sedang disusun. Arsipnya akan hadir di sini.",
     },
     contact: {
       eyebrow: "Mulai percakapan",
-      title: "Sedang membangun produk yang perlu berkembang?",
       description:
         "Saya terbuka untuk peran lead engineering dan proyek konsultasi pilihan di frontend, backend, fondasi platform, dan delivery.",
-      action: "Kirim email",
-      emailLabel: "Atau kirim email langsung",
       copyEmail: "Salin alamat email",
       copied: "Email tersalin",
     },

@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { copy, formatDate, isVisiblePost, locales, postUrl, type Locale } from '@lib/i18n';
+import { copy, formatDate, formatMonth, isVisiblePost, locales, postUrl, type Locale } from '@lib/i18n';
 
 export function getStaticPaths() {
   return locales.map((lang) => ({ params: { lang } }));
@@ -14,26 +14,22 @@ const alternateUrl = `/${locale === 'en' ? 'id' : 'en'}/blog/`;
 ---
 
 <BaseLayout title={`${copy[locale].blog} | Muhammad Hanif`} description={copy[locale].description} {locale} {alternateUrl}>
-  <header class="post-header archive-header">
-    <p class="eyebrow">Archive</p>
+  <header class="page-header">
     <h1>{copy[locale].blog}</h1>
-    <p class="post-deck">{copy[locale].description}</p>
+    <p>{copy[locale].description}</p>
   </header>
   {posts.length > 0 ? (
     <ol class="post-list">
       {posts.map((post) => (
         <li>
           <a href={postUrl(post)}>
-            <div>
-              <h2>{post.data.title}</h2>
-              <p>{post.data.description}</p>
-            </div>
-            <time datetime={post.data.publishedAt.toISOString()}>{formatDate(post.data.publishedAt, locale)}</time>
+            <span>{post.data.title}</span>
+            <time datetime={post.data.publishedAt.toISOString()} title={formatDate(post.data.publishedAt, locale)}>{formatMonth(post.data.publishedAt, locale)}</time>
           </a>
         </li>
       ))}
     </ol>
   ) : (
-    <p class="writing-empty">New essays are being drafted. Check back soon.</p>
+    <p class="muted">New essays are being drafted. Check back soon.</p>
   )}
 </BaseLayout>

@@ -14,7 +14,7 @@ export const GET: APIRoute<{ lang: Locale }> = async ({ props }) => {
   const image = await generateOgImage({
     title: profile.hero.headline,
     description: profile.hero.introduction,
-    eyebrow: profile.hero.eyebrow,
+    eyebrow: `${profile.role} / Jakarta`,
     tags:
       props.lang === "en"
         ? ["Frontend", "Backend", "Leadership"]

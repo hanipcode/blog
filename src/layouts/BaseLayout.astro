@@ -1,10 +1,9 @@
 ---
 import ThemeToggle from '@components/ThemeToggle.astro';
 import { copy, type Locale } from '@lib/i18n';
-import '@fontsource-variable/newsreader';
+import '@fontsource-variable/inter';
 import '@fontsource/dm-mono';
-import '@fontsource/dm-mono/500.css';
-import { identity } from '../data/profile';
+import { identity, profileByLocale } from '../data/profile';
 import '../styles/global.css';
 
 interface Props {
@@ -46,8 +45,8 @@ const alternateHref = alternateUrl ? new URL(alternateUrl, siteUrl).toString() :
     <meta name="description" content={description} />
     <meta name="author" content={identity.name} />
     <meta name="generator" content={Astro.generator} />
-    <meta name="theme-color" content="#f4f0e8" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#181a18" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#fcfcfc" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)" />
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={identity.name} />
     <meta property="og:url" content={pageUrl} />
@@ -79,29 +78,14 @@ const alternateHref = alternateUrl ? new URL(alternateUrl, siteUrl).toString() :
   </head>
   <body>
     <a class="skip-link" href="#main-content">{copy[locale].skip}</a>
-    <header class="site-header" data-surface="default" data-scrolled="false">
-      <div class="site-header-inner shell">
+    <div class="shell">
+      <header class="site-header">
         <a class="site-mark" href={`/${locale}/`} aria-label={`${identity.name}, ${copy[locale].home}`}>
-          <span class="site-mark-full">{identity.name}</span>
-          <span class="site-mark-short" aria-hidden="true">M. Hanif</span>
+          <span class="site-name">{identity.name}</span>
+          <span class="site-role">{profileByLocale[locale].role}</span>
         </a>
         <nav class="site-nav" aria-label={copy[locale].primaryNavigation}>
-          <div class="nav-links">
-            <a href={`/${locale}/#work`}>{copy[locale].work}</a>
-            <a href={`/${locale}/#consulting`}>{copy[locale].consulting}</a>
-            <a href={`/${locale}/#career`}>{copy[locale].experience}</a>
-            <a href={`/${locale}/blog/`}>{copy[locale].blog}</a>
-          </div>
-          <details class="nav-menu">
-            <summary>{copy[locale].menu}</summary>
-            <div class="nav-menu-panel">
-              <a href={`/${locale}/#work`}>{copy[locale].work}</a>
-              <a href={`/${locale}/#consulting`}>{copy[locale].consulting}</a>
-              <a href={`/${locale}/#career`}>{copy[locale].experience}</a>
-              <a href={`/${locale}/blog/`}>{copy[locale].blog}</a>
-              <a href={`/${locale}/#contact`}>{copy[locale].contact}</a>
-            </div>
-          </details>
+          <a href={`/${locale}/blog/`}>{copy[locale].blog}</a>
           <div class="language-switcher" role="group" aria-label={copy[locale].language}>
             {locale === 'en' ? (
               <span aria-current="true">EN</span>
@@ -119,47 +103,15 @@ const alternateHref = alternateUrl ? new URL(alternateUrl, siteUrl).toString() :
             lightLabel={copy[locale].switchToLight}
             darkLabel={copy[locale].switchToDark}
           />
-          <a class="nav-contact" href={`/${locale}/#contact`}>{copy[locale].contact}</a>
         </nav>
-      </div>
-    </header>
-    <main class="shell" id="main-content">
-      <slot />
-    </main>
-    <footer class="site-footer shell">
-      <span>{identity.name} / {identity.location}</span>
-      <span>{copy[locale].footer}</span>
-    </footer>
-    <script>
-      document.querySelectorAll<HTMLAnchorElement>('.nav-menu-panel a').forEach((link) => {
-        link.addEventListener('click', () => link.closest('details')?.removeAttribute('open'));
-      });
-
-      const header = document.querySelector<HTMLElement>('.site-header');
-      const headerSurfaces = [...document.querySelectorAll<HTMLElement>('[data-header-surface]')];
-      let headerFrame = 0;
-
-      const syncHeaderSurface = () => {
-        if (!header) return;
-        const bounds = header.getBoundingClientRect();
-        const activationY = bounds.bottom + 16;
-        const activeSurface = headerSurfaces.find((section) => {
-          const sectionBounds = section.getBoundingClientRect();
-          return sectionBounds.top <= activationY && sectionBounds.bottom > bounds.bottom;
-        });
-        const surface = activeSurface?.dataset.headerSurface ?? 'default';
-        header.dataset.surface = surface;
-        header.dataset.scrolled = String(window.scrollY > 8);
-      };
-
-      const scheduleHeaderSync = () => {
-        cancelAnimationFrame(headerFrame);
-        headerFrame = requestAnimationFrame(syncHeaderSurface);
-      };
-
-      syncHeaderSurface();
-      window.addEventListener('scroll', scheduleHeaderSync, { passive: true });
-      window.addEventListener('resize', scheduleHeaderSync);
-    </script>
+      </header>
+      <main id="main-content">
+        <slot />
+      </main>
+      <footer class="site-footer">
+        <span>{identity.location}</span>
+        <span>{new Date().getFullYear()}</span>
+      </footer>
+    </div>
   </body>
 </html>
