@@ -30,8 +30,7 @@ const reachLinks = {
 
 <BaseLayout title={profile.metaTitle} description={profile.metaDescription} {locale} {alternateUrl}>
   <section class="intro" id="profile">
-    <p class="intro-lead">{profile.hero.headline}</p>
-    <p>{profile.hero.introduction}</p>
+    <p class="intro-lead">{profile.hero.introduction}</p>
     <p>
       {profile.hero.availability}.{' '}
       {profile.hero.reach.split(/(\{\w+\})/).map((part) => {
