@@ -44,7 +44,6 @@ const reachLinks = {
       })}
     </p>
     <p>
-      {profile.hero.availability}.{' '}
       {profile.hero.reach.split(/(\{\w+\})/).map((part) => {
         const link = reachLinks[part.slice(1, -1) as keyof typeof reachLinks];
         if (!part.startsWith('{') || !link) return part;

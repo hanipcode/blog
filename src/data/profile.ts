@@ -20,8 +20,6 @@ export const profileByLocale = {
       headline: "I build products users love and systems teams can scale.",
       introduction:
         "My name is Hanif. I lead the frontend team at Xenith, and I'm exploring AI engineering while building Supernala. I'm also training to become a design engineer.",
-      availability:
-        "Open to lead engineering roles and selected consulting work",
       reach:
         "You can reach me at {x} and via {email}. You can see some of my code on {github}, and where I have worked on {linkedin}.",
     },
@@ -184,8 +182,6 @@ export const profileByLocale = {
         "Saya membangun produk yang disukai pengguna dan sistem yang skalabel.",
       introduction:
         "Nama saya Hanif. Saya memimpin tim frontend di Xenith, dan sedang mendalami AI engineering sambil membangun Supernala. Saya juga sedang berlatih menjadi design engineer.",
-      availability:
-        "Terbuka untuk peran lead engineering dan proyek konsultasi pilihan",
       reach:
         "Anda bisa menghubungi saya di {x} dan lewat {email}. Sebagian kode saya ada di {github}, dan riwayat kerja saya di {linkedin}.",
     },
