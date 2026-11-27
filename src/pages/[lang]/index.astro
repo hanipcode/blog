@@ -20,18 +20,30 @@ const contactBody = locale === 'en'
   ? 'Hi Hanif,\n\nHere is the problem I would like to discuss:\n'
   : 'Halo Hanif,\n\nBerikut masalah yang ingin saya diskusikan:\n';
 const contactUrl = `mailto:${identity.email}?subject=${encodeURIComponent(contactSubject)}&body=${encodeURIComponent(contactBody)}`;
+const reachLinks = {
+  x: { href: identity.x, label: identity.xHandle, external: true },
+  email: { href: contactUrl, label: 'email', external: false },
+  github: { href: identity.github, label: 'GitHub', external: true },
+  linkedin: { href: identity.linkedin, label: 'LinkedIn', external: true },
+};
 ---
 
 <BaseLayout title={profile.metaTitle} description={profile.metaDescription} {locale} {alternateUrl}>
   <section class="intro" id="profile">
     <p class="intro-lead">{profile.hero.headline}</p>
     <p>{profile.hero.introduction}</p>
-    <p>{profile.hero.availability}.</p>
-    <nav class="inline-links" aria-label={profile.hero.socialLabel}>
-      <a href={identity.github} target="_blank" rel="noreferrer">GitHub<span class="sr-only"> ({copy[locale].newTab})</span></a>
-      <a href={identity.linkedin} target="_blank" rel="noreferrer">LinkedIn<span class="sr-only"> ({copy[locale].newTab})</span></a>
-      <a href={contactUrl}>Email</a>
-    </nav>
+    <p>
+      {profile.hero.availability}.{' '}
+      {profile.hero.reach.split(/(\{\w+\})/).map((part) => {
+        const link = reachLinks[part.slice(1, -1) as keyof typeof reachLinks];
+        if (!part.startsWith('{') || !link) return part;
+        return link.external ? (
+          <a href={link.href} target="_blank" rel="noreferrer">{link.label}<span class="sr-only"> ({copy[locale].newTab})</span></a>
+        ) : (
+          <a href={link.href}>{link.label}</a>
+        );
+      })}
+    </p>
   </section>
 
   <section class="section" id="work" aria-labelledby="work-title">

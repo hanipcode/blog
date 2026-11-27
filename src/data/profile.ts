@@ -6,6 +6,8 @@ export const identity = {
   email: "hanifeij@yahoo.co.id",
   github: "https://github.com/hanipcode",
   linkedin: "https://linkedin.com/in/hanifeij",
+  x: "https://x.com/hanipcode",
+  xHandle: "@hanipcode",
 } as const;
 
 export const profileByLocale = {
@@ -18,9 +20,10 @@ export const profileByLocale = {
       headline: "I build products users love and systems teams can scale.",
       introduction:
         "I work across the stack and shape foundations and culture that help the product and the team scale.",
-      socialLabel: "Professional profiles",
       availability:
         "Open to lead engineering roles and selected consulting work",
+      reach:
+        "You can reach me at {x} and via {email}. You can see some of my code on {github}, and where I have worked on {linkedin}.",
     },
     work: {
       eyebrow: "Selected work",
@@ -172,9 +175,10 @@ export const profileByLocale = {
         "Saya membangun produk yang disukai pengguna dan sistem yang skalabel.",
       introduction:
         "Saya bekerja di seluruh stack serta membentuk fondasi dan budaya yang membantu produk dan tim berkembang.",
-      socialLabel: "Profil profesional",
       availability:
         "Terbuka untuk peran lead engineering dan proyek konsultasi pilihan",
+      reach:
+        "Anda bisa menghubungi saya di {x} dan lewat {email}. Sebagian kode saya ada di {github}, dan riwayat kerja saya di {linkedin}.",
     },
     work: {
       eyebrow: "Karya pilihan",
