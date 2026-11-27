@@ -364,16 +364,15 @@ input {
   margin-top: 0.75rem;
 }
 
-/* The Shopee bag sits centered in the space between the board and the button. */
+/* The Shopee logo sits centered in the space between the board and the button. */
 .phone-brand {
-  flex-shrink: 0;
-  box-sizing: content-box;
-  width: 2.75rem;
-  height: auto;
-  margin: auto;
+  /* Shrinks first when the screen is short, so the button always fits. */
+  flex: 0 1 4.75rem;
+  min-height: 0;
+  width: 100%;
+  margin-block: auto;
   padding-block: 0.5rem;
-  color: #ffffff;
-  opacity: 0.95;
+  object-fit: contain;
 }
 
 .phone-roll {
@@ -975,6 +974,11 @@ input {
 
   .mt-migration {
     width: min(19rem, 90vw);
+  }
+
+  .phone-tagline {
+    font-size: 0.75rem;
+    white-space: nowrap;
   }
 
   .mt-react {
