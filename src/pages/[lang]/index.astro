@@ -34,18 +34,6 @@ const contactUrl = `mailto:${identity.email}?subject=${encodeURIComponent(contac
     </nav>
   </section>
 
-  <section class="section" aria-labelledby="numbers-title">
-    <h2 class="section-label" id="numbers-title">{profile.metricsLabel}</h2>
-    <dl class="numbers">
-      {profile.metrics.map((metric) => (
-        <div>
-          <dt>{metric.label}</dt>
-          <dd>{metric.value}</dd>
-        </div>
-      ))}
-    </dl>
-  </section>
-
   <section class="section" id="work" aria-labelledby="work-title">
     <h2 class="section-label" id="work-title">{profile.work.eyebrow}</h2>
     <ul class="entries">

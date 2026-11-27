@@ -8,8 +8,6 @@ export const identity = {
   linkedin: "https://linkedin.com/in/hanifeij",
 } as const;
 
-const sharedMetrics = ["10+", "1M", "40%", "3+"] as const;
-
 export const profileByLocale = {
   en: {
     role: "Lead Software Engineer",
@@ -24,13 +22,6 @@ export const profileByLocale = {
       availability:
         "Open to lead engineering roles and selected consulting work",
     },
-    metricsLabel: "Selected career outcomes",
-    metrics: [
-      { value: sharedMetrics[0], label: "years building products" },
-      { value: sharedMetrics[1], label: "peak daily game users" },
-      { value: sharedMetrics[2], label: "smaller game bundle" },
-      { value: sharedMetrics[3], label: "years leading frontend engineers" },
-    ],
     work: {
       eyebrow: "Selected work",
       problem: "What was needed",
@@ -185,13 +176,6 @@ export const profileByLocale = {
       availability:
         "Terbuka untuk peran lead engineering dan proyek konsultasi pilihan",
     },
-    metricsLabel: "Hasil pilihan sepanjang karier",
-    metrics: [
-      { value: sharedMetrics[0], label: "tahun membangun produk" },
-      { value: sharedMetrics[1], label: "pengguna game harian di puncak" },
-      { value: sharedMetrics[2], label: "bundle game lebih kecil" },
-      { value: sharedMetrics[3], label: "tahun memimpin engineer frontend" },
-    ],
     work: {
       eyebrow: "Karya pilihan",
       problem: "Yang dibutuhkan",
