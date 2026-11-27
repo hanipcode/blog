@@ -505,8 +505,7 @@ export function mountShopeePoly(canvas: HTMLCanvasElement, options: Options): Sh
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -520,8 +519,10 @@ export function mountShopeePoly(canvas: HTMLCanvasElement, options: Options): Sh
   scene.add(diorama);
 
   // Lighting: a warm key from the upper left, like a desk lamp over a craft table.
-  const hemisphere = new THREE.HemisphereLight("#fffaf0", "#b89a74", 1.5);
+  const hemisphere = new THREE.HemisphereLight("#ffffff", "#e8d8bf", 1.6);
   scene.add(hemisphere);
+  const ambient = new THREE.AmbientLight("#ffffff", 0.6);
+  scene.add(ambient);
   const key = new THREE.DirectionalLight("#fff1dc", 2.2);
   key.position.set(-8, 15, 9);
   key.castShadow = true;
@@ -531,14 +532,14 @@ export function mountShopeePoly(canvas: HTMLCanvasElement, options: Options): Sh
   key.shadow.normalBias = 0.02;
   key.shadow.radius = 5;
   scene.add(key);
-  const fill = new THREE.DirectionalLight("#ffd9b0", 0.5);
+  const fill = new THREE.DirectionalLight("#fff4e6", 0.9);
   fill.position.set(9, 6, -4);
   scene.add(fill);
   const lantern = new THREE.PointLight("#ffb366", 0, 16, 1.4);
   lantern.position.set(0, 4.5, 1.5);
   scene.add(lantern);
 
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(50, 50), new THREE.ShadowMaterial({ opacity: 0.2 }));
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(50, 50), new THREE.ShadowMaterial({ opacity: 0.12 }));
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);
@@ -708,14 +709,16 @@ export function mountShopeePoly(canvas: HTMLCanvasElement, options: Options): Sh
 
   // Themes
   function setTheme(theme: Theme) {
-    const night = theme === "dark";
-    hemisphere.intensity = night ? 0.5 : 1.5;
-    hemisphere.color.set(night ? "#8a96c8" : "#fffaf0");
-    key.intensity = night ? 0.7 : 2.2;
-    key.color.set(night ? "#b8c4ff" : "#fff1dc");
-    fill.intensity = night ? 0.15 : 0.5;
-    lantern.intensity = night ? 26 : 0;
-    (ground.material as THREE.ShadowMaterial).opacity = night ? 0.45 : 0.2;
+    const evening = theme === "dark";
+    hemisphere.color.set(evening ? "#c9d2ff" : "#ffffff");
+    hemisphere.groundColor.set(evening ? "#5a4a3a" : "#e8d8bf");
+    hemisphere.intensity = evening ? 1.1 : 1.6;
+    ambient.intensity = evening ? 0.45 : 0.6;
+    key.color.set(evening ? "#ffe2bf" : "#fff6ea");
+    key.intensity = evening ? 1.5 : 2.4;
+    fill.intensity = evening ? 0.5 : 0.9;
+    lantern.intensity = evening ? 10 : 0;
+    (ground.material as THREE.ShadowMaterial).opacity = evening ? 0.3 : 0.12;
     requestRender();
   }
 
