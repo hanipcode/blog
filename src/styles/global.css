@@ -864,6 +864,41 @@ input {
   rotate: 6deg;
 }
 
+/* Company logos on brand-colored sticker plates */
+.mt-brand {
+  position: absolute;
+  width: auto;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.6rem;
+}
+
+.mt-brand img {
+  display: block;
+  width: auto;
+  height: 0.95rem;
+}
+
+.mt-brand-midtrans {
+  top: 4%;
+  right: 4%;
+  background: #012855;
+  rotate: 4deg;
+}
+
+.mt-gojek {
+  position: absolute;
+  bottom: -3.6rem;
+  left: 4%;
+  rotate: -6deg;
+}
+
+/* The Rails gem fills ~75% of its artboard; size the Gojek icon to match. */
+.mt-gojek img {
+  width: 76%;
+  height: auto;
+  margin-block: 0.4rem 0.15rem;
+}
+
 .mt-bridge-wrap {
   position: absolute;
   top: 50%;
@@ -982,6 +1017,10 @@ input {
   }
 
   .mt-react {
+    bottom: 0;
+  }
+
+  .mt-gojek {
     bottom: 0;
   }
 }
