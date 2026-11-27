@@ -18,4 +18,11 @@ export default defineConfig({
     },
   },
   output: "static",
+  vite: {
+    // Pre-bundle the lazily imported showcase libraries when the dev server starts, so
+    // a late discovery can't invalidate them mid-session ("Outdated Optimize Dep").
+    optimizeDeps: {
+      include: ["three", "three/examples/jsm/geometries/RoundedBoxGeometry.js", "@mediapipe/tasks-vision"],
+    },
+  },
 });
