@@ -509,9 +509,38 @@ input {
   outline-offset: 3px;
 }
 
-.live-screen[data-camera="starting"] .live-camera-start {
-  opacity: 0.7;
+.live-camera-spinner {
+  display: none;
+  width: 1rem;
+  height: 1rem;
+  border: 2.5px solid rgb(212 19 111 / 0.25);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: live-spin 700ms linear infinite;
+}
+
+.live-camera-start[aria-busy="true"] {
   cursor: progress;
+}
+
+.live-camera-start[aria-busy="true"] .live-camera-icon {
+  display: none;
+}
+
+.live-camera-start[aria-busy="true"] .live-camera-spinner {
+  display: block;
+}
+
+@keyframes live-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-camera-spinner {
+    animation-duration: 2s;
+  }
 }
 
 .live-camera-note {

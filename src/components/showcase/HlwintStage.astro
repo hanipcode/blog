@@ -20,9 +20,10 @@ const showcase = profileByLocale[locale].showcases.hlwint;
         <canvas class="live-video" role="img" aria-label={showcase.liveLabel}></canvas>
         <canvas class="live-camera" role="img" aria-label={showcase.cameraLabel} hidden></canvas>
         <div class="live-camera-prompt">
-          <button class="live-camera-start" type="button">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h9A2.5 2.5 0 0 1 17 8.5v7a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 3 15.5z" /><path d="m17 10.5 4-2.5v8l-4-2.5z" /></svg>
-            {showcase.tryCamera}
+          <button class="live-camera-start" type="button" data-loading-label={showcase.cameraLoading}>
+            <svg class="live-camera-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h9A2.5 2.5 0 0 1 17 8.5v7a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 3 15.5z" /><path d="m17 10.5 4-2.5v8l-4-2.5z" /></svg>
+            <span class="live-camera-spinner" aria-hidden="true"></span>
+            <span class="live-camera-label">{showcase.tryCamera}</span>
           </button>
           <p class="live-camera-note">{showcase.cameraNote}</p>
         </div>
@@ -132,9 +133,19 @@ const showcase = profileByLocale[locale].showcases.hlwint;
       showCamera(false);
     };
 
+    // While the face model and camera start, the button turns into a loader.
+    const startLabel = startButton.querySelector<HTMLElement>('.live-camera-label');
+    const idleLabel = startLabel?.textContent ?? '';
+    const setLoading = (loading: boolean) => {
+      startButton.setAttribute('aria-busy', String(loading));
+      startButton.setAttribute('aria-disabled', String(loading));
+      if (startLabel) startLabel.textContent = loading ? (startButton.dataset.loadingLabel ?? idleLabel) : idleLabel;
+    };
+
     startButton.addEventListener('click', async () => {
       if (camera || starting) return;
       starting = true;
+      setLoading(true);
       screen.dataset.camera = 'starting';
       status.textContent = status.dataset.starting ?? '';
       try {
@@ -155,6 +166,7 @@ const showcase = profileByLocale[locale].showcases.hlwint;
         screen.dataset.camera = 'error';
       } finally {
         starting = false;
+        setLoading(false);
       }
     });
     stopButton.addEventListener('click', () => {
