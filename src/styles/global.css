@@ -135,17 +135,25 @@ input {
   transform: translateY(0);
 }
 
+/* Names and links across the site share one soft dashed underline. */
+.ink-mark,
+.intro-lead strong,
+.showcase-project,
+.intro a,
 .text-link,
-.prose a {
-  text-decoration: underline;
-  text-decoration-color: var(--line-strong);
+.prose a,
+.post-meta a {
+  text-decoration: underline dashed;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
+  text-underline-offset: 0.3em;
   transition: text-decoration-color 150ms ease;
 }
 
+.intro a:hover,
 .text-link:hover,
-.prose a:hover {
+.prose a:hover,
+.post-meta a:hover {
   text-decoration-color: currentColor;
 }
 
@@ -255,19 +263,6 @@ input {
 .intro-lead strong {
   color: var(--ink);
   font-weight: inherit;
-}
-
-/* Names and links in the intro get a soft dashed underline. */
-.intro-lead strong,
-.intro a {
-  text-decoration: underline dashed;
-  text-decoration-color: color-mix(in srgb, var(--ink) 35%, transparent);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.3em;
-}
-
-.intro a:hover {
-  text-decoration-color: currentColor;
 }
 
 .intro a {
