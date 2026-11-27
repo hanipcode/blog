@@ -7,11 +7,11 @@ interface Props {
 }
 
 const { locale } = Astro.props;
-const showcase = profileByLocale[locale].showcase;
+const showcase = profileByLocale[locale].showcases.shopeepoly;
 const [beforeProject, afterProject] = showcase.caption.split('{project}');
 ---
 
-<figure class="showcase" aria-labelledby="showcase-caption">
+<figure class="showcase" data-showcase="shopeepoly" aria-labelledby="shopeepoly-caption">
   <div class="showcase-stage">
     <div class="showcase-diorama">
       <canvas class="showcase-canvas" data-scene="room" role="img" aria-label={showcase.roomLabel}></canvas>
@@ -27,7 +27,7 @@ const [beforeProject, afterProject] = showcase.caption.split('{project}');
       </div>
     </div>
   </div>
-  <figcaption id="showcase-caption">
+  <figcaption id="shopeepoly-caption">
     {beforeProject}<span class="showcase-project">ShopeePoly</span>{afterProject}
     <span class="showcase-meta">{showcase.meta}</span>
   </figcaption>
@@ -37,7 +37,7 @@ const [beforeProject, afterProject] = showcase.caption.split('{project}');
 <script>
   import type { BoardScene, RoomScene } from './shopee-poly-scene';
 
-  const figure = document.querySelector<HTMLElement>('.showcase');
+  const figure = document.querySelector<HTMLElement>('[data-showcase="shopeepoly"]');
   const roomCanvas = figure?.querySelector<HTMLCanvasElement>('[data-scene="room"]');
   const boardCanvas = figure?.querySelector<HTMLCanvasElement>('[data-scene="board"]');
   const rollButton = figure?.querySelector<HTMLButtonElement>('.phone-roll');

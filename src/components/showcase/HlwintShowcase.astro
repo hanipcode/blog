@@ -1,0 +1,139 @@
+---
+import type { Locale } from '@lib/i18n';
+import { profileByLocale } from '../../data/profile';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const showcase = profileByLocale[locale].showcases.hlwint;
+const [beforeProject, afterProject] = showcase.caption.split('{project}');
+---
+
+<figure class="showcase" data-showcase="hlwint" aria-labelledby="hlwint-caption">
+  <div class="showcase-stage">
+    <div class="showcase-diorama">
+      <canvas class="showcase-canvas" data-scene="room" role="img" aria-label={showcase.roomLabel}></canvas>
+    </div>
+    <div class="showcase-phone">
+      <div class="phone-screen live-screen">
+        <canvas class="live-video" role="img" aria-label={showcase.liveLabel}></canvas>
+        <div class="live-top" aria-hidden="true">
+          <span class="live-host"><span class="live-avatar"></span>{showcase.host}<span class="live-badge">LIVE</span></span>
+          <span class="live-pill">👁 169</span>
+        </div>
+        <span class="live-pill live-coins" aria-hidden="true"><span class="live-coin"></span>628,390</span>
+        <ul class="live-comments" aria-hidden="true">
+          {showcase.comments.map((comment) => {
+            const [name, ...words] = comment.split(': ');
+            return <li><b>{name}</b> {words.join(': ')}</li>;
+          })}
+        </ul>
+        <div class="live-hearts" aria-hidden="true"></div>
+        <div class="live-bar">
+          <span class="live-say" aria-hidden="true">{showcase.say}</span>
+          <button
+            class="live-action live-beauty"
+            type="button"
+            aria-pressed="true"
+            aria-label={showcase.beauty}
+            title={showcase.beauty}
+            data-on={showcase.beautyOn}
+            data-off={showcase.beautyOff}
+          >✨</button>
+          <button class="live-action live-heart" type="button" aria-label={showcase.heart} title={showcase.heart}>♥</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <figcaption id="hlwint-caption">
+    {beforeProject}<span class="showcase-project">HlwintLive</span>{afterProject}
+    <span class="showcase-meta">{showcase.meta}</span>
+  </figcaption>
+  <span class="sr-only" aria-live="polite" data-showcase-status></span>
+</figure>
+
+<script>
+  import type { HlwintScene } from './hlwint-scene';
+  import { drawLiveFrame } from './hlwint-live';
+
+  const figure = document.querySelector<HTMLElement>('[data-showcase="hlwint"]');
+  const roomCanvas = figure?.querySelector<HTMLCanvasElement>('[data-scene="room"]');
+  const video = figure?.querySelector<HTMLCanvasElement>('.live-video');
+  const beautyButton = figure?.querySelector<HTMLButtonElement>('.live-beauty');
+  const heartButton = figure?.querySelector<HTMLButtonElement>('.live-heart');
+  const hearts = figure?.querySelector<HTMLElement>('.live-hearts');
+  const comments = figure?.querySelector<HTMLElement>('.live-comments');
+  const status = figure?.querySelector<HTMLElement>('[data-showcase-status]');
+  const theme = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (figure && roomCanvas && video && beautyButton && heartButton && hearts && comments && status) {
+    let room: HlwintScene | undefined;
+    let beauty = true;
+    let visible = false;
+
+    // The phone's live video is a plain 2D canvas, redrawn at its pixel size.
+    const drawVideo = () => {
+      const ratio = Math.min(window.devicePixelRatio, 2);
+      video.width = Math.round(video.clientWidth * ratio);
+      video.height = Math.round(video.clientHeight * ratio);
+      const ctx = video.getContext('2d');
+      if (ctx) drawLiveFrame(ctx, video.width, video.height, beauty);
+    };
+    new ResizeObserver(drawVideo).observe(video);
+
+    beautyButton.addEventListener('click', () => {
+      beauty = !beauty;
+      beautyButton.setAttribute('aria-pressed', String(beauty));
+      status.textContent = (beauty ? beautyButton.dataset.on : beautyButton.dataset.off) ?? '';
+      drawVideo();
+    });
+
+    heartButton.addEventListener('click', () => {
+      if (reducedMotion.matches) return;
+      const heart = document.createElement('span');
+      heart.className = 'live-floating-heart';
+      heart.textContent = '♥';
+      heart.style.setProperty('--drift', `${Math.round(Math.random() * 40 - 20)}px`);
+      heart.style.setProperty('--hue', `${Math.round(Math.random() * 40 - 20)}deg`);
+      hearts.append(heart);
+      heart.addEventListener('animationend', () => heart.remove());
+    });
+
+    // Comments scroll by one at a time, like a busy stream.
+    const lines = [...comments.children] as HTMLElement[];
+    let shown = 3;
+    const showComments = () => lines.forEach((line, i) => (line.hidden = i < shown - 3 || i >= shown));
+    showComments();
+    window.setInterval(() => {
+      if (!visible || reducedMotion.matches) return;
+      shown = shown >= lines.length ? 3 : shown + 1;
+      showComments();
+    }, 2600);
+
+    const mount = async () => {
+      const { mountHlwintRoom } = await import('./hlwint-scene');
+      await document.fonts.load('800 64px "Inter Variable"');
+      try {
+        room = mountHlwintRoom(roomCanvas, { theme: theme(), reducedMotion: reducedMotion.matches });
+      } catch {
+        // No WebGL: keep the phone and caption, drop the diorama.
+        figure.setAttribute('data-unsupported-room', '');
+      }
+      figure.setAttribute('data-ready', '');
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible && !room && !figure.hasAttribute('data-ready')) void mount();
+        room?.setActive(visible);
+      },
+      { rootMargin: '200px' },
+    );
+    observer.observe(figure);
+    window.addEventListener('themechange', () => room?.setTheme(theme()));
+  }
+</script>

@@ -385,6 +385,211 @@ input {
   outline-offset: 3px;
 }
 
+.showcase + .showcase {
+  margin-top: 5rem;
+}
+
+.showcase[data-unsupported-room] .showcase-diorama {
+  display: none;
+}
+
+/* HlwintLive: a live stream filling the phone screen */
+.live-screen {
+  position: relative;
+  background: linear-gradient(160deg, #e8139b, #ff2d6f 55%, #ff7a3d);
+}
+
+.live-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.live-top {
+  position: absolute;
+  top: 2.6rem;
+  right: 0.75rem;
+  left: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.live-host,
+.live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.55rem 0.2rem 0.2rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.38);
+  color: #ffffff;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  backdrop-filter: blur(6px);
+}
+
+.live-pill {
+  padding-left: 0.55rem;
+}
+
+.live-avatar {
+  width: 1.35rem;
+  height: 1.35rem;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #e8139b, #ff7a3d);
+}
+
+.live-badge {
+  padding: 0.05rem 0.35rem;
+  border-radius: 0.3rem;
+  background: #ff2d6f;
+  font-size: 0.5625rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.live-coins {
+  position: absolute;
+  top: 4.55rem;
+  left: 0.75rem;
+  color: #ffe066;
+}
+
+.live-coin {
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 2px solid #c98a12;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff2a8, #f5b72a);
+}
+
+.live-comments {
+  position: absolute;
+  bottom: 4.25rem;
+  left: 0.75rem;
+  display: grid;
+  gap: 0.3rem;
+  max-width: 78%;
+}
+
+.live-comments li {
+  justify-self: start;
+  padding: 0.25rem 0.55rem;
+  border-radius: 0.75rem;
+  background: rgb(0 0 0 / 0.32);
+  color: #ffffff;
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  animation: live-comment-in 300ms ease both;
+}
+
+.live-comments li[hidden] {
+  display: none;
+}
+
+.live-comments b {
+  color: #ffd36e;
+  font-weight: 700;
+}
+
+.live-bar {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 1.5rem;
+  left: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.live-say {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0.45rem 0.7rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.32);
+  color: rgb(255 255 255 / 0.8);
+  font-size: 0.6875rem;
+}
+
+.live-action {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.32);
+  color: #ffffff;
+  font-size: 1rem;
+  cursor: pointer;
+  transition:
+    transform 120ms ease,
+    background-color 150ms ease;
+}
+
+.live-action:active {
+  transform: scale(0.92);
+}
+
+.live-action:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.live-heart {
+  background: linear-gradient(135deg, #e8139b, #ff7a3d);
+}
+
+.live-beauty[aria-pressed="true"] {
+  background: rgb(255 255 255 / 0.92);
+}
+
+.live-hearts {
+  position: absolute;
+  right: 1rem;
+  bottom: 4rem;
+  width: 2rem;
+  height: 60%;
+  pointer-events: none;
+}
+
+.live-floating-heart {
+  position: absolute;
+  bottom: 0;
+  left: 0.4rem;
+  color: #ff2d6f;
+  font-size: 1.3rem;
+  filter: hue-rotate(var(--hue));
+  animation: live-heart-float 1.6s ease-out forwards;
+}
+
+@keyframes live-heart-float {
+  from {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--drift), -12rem) scale(1.15);
+  }
+}
+
+@keyframes live-comment-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
 .showcase figcaption {
   max-width: 36rem;
   margin: 1.5rem auto 0;

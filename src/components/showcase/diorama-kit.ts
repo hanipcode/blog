@@ -9,6 +9,8 @@ export type Theme = "light" | "dark";
 export const font = (weight: number, px: number) =>
   `${weight} ${px}px "Inter Variable", Inter, system-ui, sans-serif`;
 
+export const inkOutline = "#3b2a22";
+
 export const cardboard = {
   base: "#c69a62",
   dark: "#a87c47",
@@ -114,6 +116,36 @@ export function cutout(width: number, height: number, draw: (ctx: CanvasRenderin
   b.fillRect(0, 0, width, height);
 
   return { front: toTexture(front), back: toTexture(back) };
+}
+
+// Cartoon drawing helpers for paper cut-outs: a dark outline on every shape.
+export function outline(ctx: CanvasRenderingContext2D) {
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = inkOutline;
+  ctx.stroke();
+}
+
+// A thick cartoon limb: dark outline first, then the fill on top.
+export function limb(ctx: CanvasRenderingContext2D, points: [number, number][], color: string, width: number) {
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(...points[0]);
+  for (const point of points.slice(1)) ctx.lineTo(...point);
+  ctx.strokeStyle = inkOutline;
+  ctx.lineWidth = width + 12;
+  ctx.stroke();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.stroke();
+}
+
+export function dot(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: string, outlined = true) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+  if (outlined) outline(ctx);
 }
 
 export function shadows<T extends THREE.Object3D>(object: T): T {

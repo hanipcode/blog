@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { canvasTexture, cutout, font, paperGrain, shadows, standee } from "./diorama-kit";
+import { canvasTexture, cutout, dot, font, limb, outline as stroke, paperGrain, shadows, standee } from "./diorama-kit";
 import { drawKetupat, drawLeaf, drawMiniBoard } from "./shopee-poly-board";
 
 // A cutaway living room on Lebaran day: relatives trade Eid greetings, kids
@@ -236,8 +236,8 @@ function floorFace() {
     for (let y = 0, r = 0; y < 1024; y += row, r++) {
       let x = -((r * 173) % 300);
       while (x < 1024) {
-        const length = 220 + ((x * 31 + r * 97) % 260);
-        ctx.fillStyle = tones[(r + Math.floor(x / 97)) % tones.length];
+        const length = 220 + (((x * 31 + r * 97) % 260) + 260) % 260;
+        ctx.fillStyle = tones[(((r + Math.floor(x / 97)) % tones.length) + tones.length) % tones.length];
         ctx.fillRect(x, y, length, row);
         ctx.strokeStyle = "rgba(90, 55, 25, 0.35)";
         ctx.lineWidth = 3;
@@ -306,35 +306,6 @@ function cabinetFront() {
     }
     paperGrain(ctx, 512, 192, 0.06);
   });
-}
-
-function stroke(ctx: CanvasRenderingContext2D) {
-  ctx.lineWidth = 6;
-  ctx.strokeStyle = palette.outline;
-  ctx.stroke();
-}
-
-// A thick cartoon limb: dark outline first, then the fill on top.
-function limb(ctx: CanvasRenderingContext2D, points: [number, number][], color: string, width: number) {
-  ctx.lineJoin = "round";
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.moveTo(...points[0]);
-  for (const point of points.slice(1)) ctx.lineTo(...point);
-  ctx.strokeStyle = palette.outline;
-  ctx.lineWidth = width + 12;
-  ctx.stroke();
-  ctx.strokeStyle = color;
-  ctx.lineWidth = width;
-  ctx.stroke();
-}
-
-function dot(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: string, outlined = true) {
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, Math.PI * 2);
-  ctx.fill();
-  if (outlined) stroke(ctx);
 }
 
 interface Figure {

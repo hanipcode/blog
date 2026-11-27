@@ -25,15 +25,32 @@ export const profileByLocale = {
       reach:
         "You can reach me at {x} and via {email}. You can see some of my code on {github}, and where I have worked on {linkedin}.",
     },
-    showcase: {
-      caption:
-        "Hanif led the five engineers behind {project}, the Monopoly game inside Shopee that reached one million daily players. Its Lebaran board sent Choki racing to the THR box.",
-      meta: "Shopee Games · 2020–2022",
-      roll: "Roll the dice",
-      rolled: "Rolled {a} and {b}",
-      roomLabel:
-        "A cardboard living room on Lebaran day: relatives trade Eid greetings, an uncle brings out ketupat, kids play a board game on the rug, mom cooks, and a phone on the kitchen counter is open to ShopeePoly",
-      gameLabel: "A toy ShopeePoly board with Choki the chicken, the THR box, and two dice",
+    showcases: {
+      hlwint: {
+        caption:
+          "Hanif's career started at {project}, a live-streaming app for Myanmar: bringing live video to React Native while React Native was still young, and porting the beauty filter to a native iOS module.",
+        meta: "HlwintLive · First role",
+        roomLabel:
+          "A torn cardboard diorama: on one side a young woman streams live from her bedroom; on the other, friends at a Myanmar teashop watch her on a phone, and paper hearts float across the tear",
+        liveLabel: "HlwintLive live stream: the streamer waving at her viewers",
+        host: "Thandar",
+        say: "Say something…",
+        heart: "Send a heart",
+        beauty: "Beauty filter",
+        beautyOn: "Beauty filter on",
+        beautyOff: "Beauty filter off",
+        comments: ["Kyaw: Mingalaba from Yangon! 👋", "Su: so pretty ✨", "Min: 🔥🔥🔥", "Aye: sing a song please!", "Zaw: sent 100 coins 💰"],
+      },
+      shopeepoly: {
+        caption:
+          "Hanif led the five engineers behind {project}, the Monopoly game inside Shopee that reached one million daily players. Its Lebaran board sent Choki racing to the THR box.",
+        meta: "Shopee Games · 2020–2022",
+        roll: "Roll the dice",
+        rolled: "Rolled {a} and {b}",
+        roomLabel:
+          "A cardboard living room on Lebaran day: relatives trade Eid greetings, an uncle brings out ketupat, kids play a board game on the rug, mom cooks, and a phone on the kitchen counter is open to ShopeePoly",
+        gameLabel: "A toy ShopeePoly board with Choki the chicken, the THR box, and two dice",
+      },
     },
     work: {
       eyebrow: "Selected work",
@@ -190,15 +207,32 @@ export const profileByLocale = {
       reach:
         "Anda bisa menghubungi saya di {x} dan lewat {email}. Sebagian kode saya ada di {github}, dan riwayat kerja saya di {linkedin}.",
     },
-    showcase: {
-      caption:
-        "Hanif memimpin lima engineer di balik {project}, game Monopoli di dalam Shopee yang mencapai satu juta pemain harian. Papan Lebarannya mengajak Choki berlomba ke Kotak THR.",
-      meta: "Shopee Games · 2020–2022",
-      roll: "Lempar dadu",
-      rolled: "Dadu {a} dan {b}",
-      roomLabel:
-        "Ruang keluarga dari kardus di hari Lebaran: kerabat saling bermaafan, paman membawa ketupat, anak-anak bermain monopoli di karpet, ibu memasak, dan ponsel di meja dapur membuka ShopeePoly",
-      gameLabel: "Papan ShopeePoly mainan dengan Choki si ayam, Kotak THR, dan dua dadu",
+    showcases: {
+      hlwint: {
+        caption:
+          "Karier Hanif dimulai di {project}, aplikasi live streaming untuk Myanmar: membawa siaran video langsung ke React Native saat React Native masih sangat awal, dan memindahkan filter kecantikannya ke modul iOS native.",
+        meta: "HlwintLive · Peran pertama",
+        roomLabel:
+          "Diorama kardus yang robek: di satu sisi seorang perempuan siaran langsung dari kamarnya; di sisi lain, teman-teman di kedai teh Myanmar menontonnya lewat ponsel, dan hati dari kertas melayang melintasi robekan",
+        liveLabel: "Siaran langsung HlwintLive: sang streamer melambai ke penontonnya",
+        host: "Thandar",
+        say: "Tulis sesuatu…",
+        heart: "Kirim hati",
+        beauty: "Filter kecantikan",
+        beautyOn: "Filter kecantikan aktif",
+        beautyOff: "Filter kecantikan mati",
+        comments: ["Kyaw: Mingalaba dari Yangon! 👋", "Su: cantik banget ✨", "Min: 🔥🔥🔥", "Aye: nyanyi dong!", "Zaw: kirim 100 koin 💰"],
+      },
+      shopeepoly: {
+        caption:
+          "Hanif memimpin lima engineer di balik {project}, game Monopoli di dalam Shopee yang mencapai satu juta pemain harian. Papan Lebarannya mengajak Choki berlomba ke Kotak THR.",
+        meta: "Shopee Games · 2020–2022",
+        roll: "Lempar dadu",
+        rolled: "Dadu {a} dan {b}",
+        roomLabel:
+          "Ruang keluarga dari kardus di hari Lebaran: kerabat saling bermaafan, paman membawa ketupat, anak-anak bermain monopoli di karpet, ibu memasak, dan ponsel di meja dapur membuka ShopeePoly",
+        gameLabel: "Papan ShopeePoly mainan dengan Choki si ayam, Kotak THR, dan dua dadu",
+      },
     },
     work: {
       eyebrow: "Karya pilihan",

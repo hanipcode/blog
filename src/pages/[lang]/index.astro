@@ -2,7 +2,8 @@
 import { getCollection } from 'astro:content';
 import { copy, formatDate, formatMonth, isVisiblePost, locales, postUrl, type Locale } from '@lib/i18n';
 import { identity, profileByLocale } from '../../data/profile';
-import ProjectShowcase from '@components/showcase/ProjectShowcase.astro';
+import HlwintShowcase from '@components/showcase/HlwintShowcase.astro';
+import ShopeePolyShowcase from '@components/showcase/ShopeePolyShowcase.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
 export function getStaticPaths() {
@@ -46,7 +47,8 @@ const reachLinks = {
     </p>
   </section>
 
-  <ProjectShowcase {locale} />
+  <HlwintShowcase {locale} />
+  <ShopeePolyShowcase {locale} />
 
   <section class="section" id="work" aria-labelledby="work-title">
     <h2 class="section-label" id="work-title">{profile.work.eyebrow}</h2>
