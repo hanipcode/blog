@@ -768,14 +768,14 @@ input {
 /* Midtrans: Rails to React, as die-cut stickers joined by a dashed path */
 /* The stickers sit close to the room instead of in a wide phone-sized column. */
 [data-showcase="midtrans"] .showcase-stage {
-  grid-template-columns: minmax(0, 1fr) 12rem;
+  grid-template-columns: minmax(0, 1fr) 19rem;
   gap: 0.5rem;
 }
 
 .mt-migration {
   position: relative;
   width: 100%;
-  aspect-ratio: 240 / 300;
+  aspect-ratio: 320 / 240;
 }
 
 .mt-path {
@@ -801,7 +801,7 @@ input {
   display: grid;
   justify-items: center;
   gap: 0.2rem;
-  width: 27%;
+  width: 4.25rem;
   margin: 0;
   padding: 0;
   border: 0;
@@ -832,23 +832,23 @@ input {
 
 .mt-rails {
   position: absolute;
-  top: 2%;
-  left: 8%;
+  top: 0;
+  left: 9%;
   rotate: -7deg;
 }
 
 .mt-react {
   position: absolute;
-  right: 8%;
-  bottom: 2%;
+  right: 9%;
+  bottom: 0;
   rotate: 6deg;
 }
 
 .mt-bridge-wrap {
   position: absolute;
-  top: 48%;
+  top: 50%;
   left: 50%;
-  width: 34%;
+  width: 5.25rem;
   display: grid;
   place-items: center;
   translate: -50% -50%;
@@ -953,7 +953,7 @@ input {
   }
 
   .mt-migration {
-    width: min(13rem, 65vw);
+    width: min(19rem, 90vw);
   }
 }
 
