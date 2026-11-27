@@ -24,15 +24,11 @@ function sparkle(ctx: CanvasRenderingContext2D, x: number, y: number, size: numb
   ctx.fill();
 }
 
-// A top hat that tracks her head, bobbing and tilting with `time` (seconds).
-function drawHat(ctx: CanvasRenderingContext2D, time: number) {
-  ctx.save();
-  ctx.translate(150, 196 + Math.sin(time * 2.4) * 7);
-  ctx.rotate(-0.12 + Math.sin(time * 1.7) * 0.06);
+// The top hat, drawn with its brim centered on (0, 40) in a 160-wide space.
+export function drawHatShape(ctx: CanvasRenderingContext2D) {
   ctx.lineWidth = 6;
   ctx.strokeStyle = inkOutline;
   ctx.lineJoin = "round";
-  ellipse(ctx, 0, 62, 70, 9, "rgba(60, 20, 40, 0.18)");
   ctx.fillStyle = "#2b2233";
   ctx.beginPath();
   ctx.roundRect(-62, 18, 124, 22, 11);
@@ -68,6 +64,27 @@ function drawHat(ctx: CanvasRenderingContext2D, time: number) {
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
+}
+
+// The hat on its own canvas, for compositing over a camera feed.
+// The bottom of its brim sits about 95% of the way down the sprite.
+export function hatSprite(): HTMLCanvasElement {
+  const canvas = document.createElement("canvas");
+  canvas.width = 320;
+  canvas.height = 260;
+  const ctx = canvas.getContext("2d")!;
+  ctx.translate(160, 168);
+  ctx.scale(2, 2);
+  drawHatShape(ctx);
+  return canvas;
+}
+
+// A top hat that tracks her head, bobbing and tilting with `time` (seconds).
+function drawHat(ctx: CanvasRenderingContext2D, time: number) {
+  ctx.save();
+  ctx.translate(150, 196 + Math.sin(time * 2.4) * 7);
+  ctx.rotate(-0.12 + Math.sin(time * 1.7) * 0.06);
+  drawHatShape(ctx);
   ctx.restore();
   // Twinkles orbiting the hat
   for (let i = 0; i < 3; i++) {
