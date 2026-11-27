@@ -34,7 +34,7 @@ export const profileByLocale = {
         roomLabel:
           "Four small cardboard dioramas on one table: people in Cambodia and Vietnam pay on their phones, someone in Europe receives the money at a café, and in Indonesia one person pays while another receives",
         flowLabel:
-          "Money flows through Xenith: from Cambodia and Vietnam into Xenith, out to Europe and Indonesia, and from Indonesia back out.",
+          "Money flows through Xenith: from Cambodia and Vietnam into Xenith, and out to Europe and Indonesia; Indonesia both pays and receives.",
         countries: { cambodia: "Cambodia", vietnam: "Vietnam", europe: "Europe", indonesia: "Indonesia" },
       },
       midtrans: {
@@ -245,7 +245,7 @@ export const profileByLocale = {
         roomLabel:
           "Empat diorama kardus kecil di satu meja: orang di Kamboja dan Vietnam membayar lewat ponsel, seseorang di Eropa menerima uangnya di sebuah kafe, dan di Indonesia satu orang membayar sementara yang lain menerima",
         flowLabel:
-          "Uang mengalir lewat Xenith: dari Kamboja dan Vietnam masuk ke Xenith, keluar ke Eropa dan Indonesia, dan dari Indonesia keluar lagi.",
+          "Uang mengalir lewat Xenith: dari Kamboja dan Vietnam masuk ke Xenith, dan keluar ke Eropa dan Indonesia; Indonesia membayar sekaligus menerima.",
         countries: { cambodia: "Kamboja", vietnam: "Vietnam", europe: "Eropa", indonesia: "Indonesia" },
       },
       midtrans: {

@@ -1008,11 +1008,6 @@ input {
   animation: mt-march 1.2s linear infinite;
 }
 
-/* Money coming back out of Indonesia runs a little apart in Xenith blue. */
-.xenith-flows [data-flow="indonesia-in"] {
-  stroke: #015bfe;
-}
-
 .xenith-flag,
 .xenith-hub {
   position: absolute;
