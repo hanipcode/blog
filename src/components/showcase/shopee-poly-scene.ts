@@ -354,46 +354,29 @@ const skylineBuildings = [
   [776, 105, 60], [832, 150, 70], [898, 120, 64], [958, 175, 66],
 ] as const;
 
-function backdropFace(theme: Theme) {
+function backdropFace() {
   return canvasTexture(1024, 512, (ctx) => {
-    const evening = theme === "dark";
     const sky = ctx.createLinearGradient(0, 0, 0, 512);
-    if (evening) {
-      sky.addColorStop(0, "#1d2340");
-      sky.addColorStop(0.65, "#3e3456");
-      sky.addColorStop(1, "#9a5a4e");
-    } else {
-      sky.addColorStop(0, "#f27c56");
-      sky.addColorStop(1, "#f8b993");
-    }
+    sky.addColorStop(0, "#f27c56");
+    sky.addColorStop(1, "#f8b993");
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, 1024, 512);
-    if (evening) {
-      for (let i = 0; i < 70; i++) {
-        ctx.fillStyle = `rgba(255, 244, 220, ${0.3 + Math.random() * 0.5})`;
-        ctx.fillRect(Math.random() * 1024, Math.random() * 300, 2, 2);
-      }
-    }
     paperGrain(ctx, 1024, 512, 0.07);
   });
 }
 
-function drawSkyline(theme: Theme) {
-  return (ctx: CanvasRenderingContext2D) => {
-    const evening = theme === "dark";
-    const height = 260;
-    for (const [x, h, w] of skylineBuildings) {
-      ctx.fillStyle = evening ? "#2a2e44" : "#d9603f";
-      ctx.fillRect(x + 20, height - h, w - 6, h);
-      for (let wy = height - h + 14; wy < height - 16; wy += 22) {
-        for (let wx = x + 30; wx < x + w + 4; wx += 18) {
-          const lit = evening ? (wx * 7 + wy * 13) % 5 < 3 : (wx * 7 + wy * 13) % 5 < 1;
-          ctx.fillStyle = lit ? (evening ? "#ffcf7a" : "#ffe3cc") : evening ? "#363b55" : "#e3704f";
-          ctx.fillRect(wx, wy, 8, 11);
-        }
+function drawSkyline(ctx: CanvasRenderingContext2D) {
+  const height = 260;
+  for (const [x, h, w] of skylineBuildings) {
+    ctx.fillStyle = "#d9603f";
+    ctx.fillRect(x + 20, height - h, w - 6, h);
+    for (let wy = height - h + 14; wy < height - 16; wy += 22) {
+      for (let wx = x + 30; wx < x + w + 4; wx += 18) {
+        ctx.fillStyle = (wx * 7 + wy * 13) % 5 < 1 ? "#ffe3cc" : "#e3704f";
+        ctx.fillRect(wx, wy, 8, 11);
       }
     }
-  };
+  }
 }
 
 function drawCloud(ctx: CanvasRenderingContext2D) {
@@ -578,7 +561,7 @@ export function mountShopeePoly(canvas: HTMLCanvasElement, options: Options): Sh
   scene.add(hemisphere);
   const ambient = new THREE.AmbientLight("#ffffff", 0.6);
   scene.add(ambient);
-  const key = new THREE.DirectionalLight("#fff1dc", 2.2);
+  const key = new THREE.DirectionalLight("#fff6ea", 2.4);
   key.position.set(-8, 15, 9);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
@@ -590,9 +573,6 @@ export function mountShopeePoly(canvas: HTMLCanvasElement, options: Options): Sh
   const fill = new THREE.DirectionalLight("#fff4e6", 0.9);
   fill.position.set(9, 6, -4);
   scene.add(fill);
-  const lantern = new THREE.PointLight("#ffb366", 0, 16, 1.4);
-  lantern.position.set(0, 4.5, 1.5);
-  scene.add(lantern);
 
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(50, 50), new THREE.ShadowMaterial({ opacity: 0.12 }));
   ground.rotation.x = -Math.PI / 2;
@@ -708,7 +688,7 @@ export function mountShopeePoly(canvas: HTMLCanvasElement, options: Options): Sh
   // Pop-up backdrop behind the board
   const WALL_HEIGHT = 4.6;
   const wallZ = -BOARD / 2 - BACK_DEPTH + 0.15;
-  const wallFace = new THREE.MeshStandardMaterial({ roughness: 0.9 });
+  const wallFace = new THREE.MeshStandardMaterial({ map: backdropFace(), roughness: 0.9 });
   const wall = new THREE.Mesh(new RoundedBoxGeometry(baseWidth - 0.4, WALL_HEIGHT, 0.12, 2, 0.03), [
     tileEdgeMaterial,
     tileEdgeMaterial,
@@ -720,11 +700,9 @@ export function mountShopeePoly(canvas: HTMLCanvasElement, options: Options): Sh
   wall.position.set(0, BASE_HEIGHT + WALL_HEIGHT / 2, wallZ);
   diorama.add(shadows(wall));
 
-  const skylineCutouts = { light: cutout(1024, 260, drawSkyline("light")), dark: cutout(1024, 260, drawSkyline("dark")) };
-  const skyline = standee(skylineCutouts.light, baseWidth - 0.8, 1.9);
+  const skyline = standee(cutout(1024, 260, drawSkyline), baseWidth - 0.8, 1.9);
   skyline.position.set(0, BASE_HEIGHT, wallZ + 0.75);
   diorama.add(skyline);
-  const skylineFront = (skyline.children[0] as THREE.Mesh).material as THREE.MeshStandardMaterial;
 
   for (const [x, y, z, size] of [[-4.2, 3.9, 0.12, 1.4], [3.9, 4.2, 0.12, 1.1], [-2.2, 2.7, 0.35, 0.8]] as const) {
     const cloud = standee(cutout(256, 160, drawCloud), size * 1.6, size);
@@ -793,24 +771,13 @@ export function mountShopeePoly(canvas: HTMLCanvasElement, options: Options): Sh
   });
 
   // Themes
-  const backdrops = { light: backdropFace("light"), dark: backdropFace("dark") };
+  // The scene stays a bright daytime cartoon in both themes; only the plinth
+  // follows the page so the diorama still sits in it.
   function setTheme(theme: Theme) {
-    const evening = theme === "dark";
-    plinthTop.color.set(evening ? "#1b1b1b" : "#f1f1f0");
-    plinthEdge.color.set(evening ? "#4d5573" : "#dcdde3");
-    wallFace.map = backdrops[theme];
-    wallFace.needsUpdate = true;
-    skylineFront.map = skylineCutouts[theme].front;
-    skylineFront.needsUpdate = true;
-    hemisphere.color.set(evening ? "#c9d2ff" : "#ffffff");
-    hemisphere.groundColor.set(evening ? "#5a4a3a" : "#e8d8bf");
-    hemisphere.intensity = evening ? 1.1 : 1.6;
-    ambient.intensity = evening ? 0.45 : 0.6;
-    key.color.set(evening ? "#ffe2bf" : "#fff6ea");
-    key.intensity = evening ? 1.5 : 2.4;
-    fill.intensity = evening ? 0.5 : 0.9;
-    lantern.intensity = evening ? 10 : 0;
-    (ground.material as THREE.ShadowMaterial).opacity = evening ? 0.3 : 0.12;
+    const dark = theme === "dark";
+    plinthTop.color.set(dark ? "#1b1b1b" : "#f1f1f0");
+    plinthEdge.color.set(dark ? "#4d5573" : "#dcdde3");
+    (ground.material as THREE.ShadowMaterial).opacity = dark ? 0.3 : 0.12;
     requestRender();
   }
 
