@@ -72,17 +72,48 @@ const projects = [
   const showcase = document.querySelector<HTMLElement>('.showcase');
   const tabs = [...(showcase?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? [])];
 
+  const panelFor = (tab: HTMLButtonElement) => document.getElementById(tab.getAttribute('aria-controls') ?? '');
+  const slideMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const panels = [...(showcase?.querySelectorAll<HTMLElement>('.showcase-tabpanel') ?? [])];
+
+  // The outgoing room slides out one way while the next slides in from the other,
+  // in the direction of travel along the thumbnail row.
+  const slide = (from: HTMLElement | null, to: HTMLElement | null, direction: number) => {
+    if (!to || from === to) return;
+    // Settle any slide still running, so only the outgoing and incoming panels remain.
+    for (const panel of panels) {
+      for (const animation of panel.getAnimations()) animation.cancel();
+      panel.style.pointerEvents = '';
+      panel.hidden = panel !== from;
+    }
+    to.hidden = false;
+    if (!from) return;
+    const distance = slideMotion.matches ? 0 : 56;
+    const timing = { duration: slideMotion.matches ? 160 : 460, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' };
+    to.animate([{ transform: `translateX(${direction * distance}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], timing);
+    from.style.pointerEvents = 'none';
+    const leaving = from.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${-direction * distance}px)`, opacity: 0 }], {
+      ...timing,
+      duration: timing.duration * 0.8,
+    });
+    leaving.onfinish = () => {
+      from.hidden = true;
+      from.style.pointerEvents = '';
+    };
+  };
+
   const select = (tab: HTMLButtonElement, focus: boolean) => {
+    const current = tabs.find((other) => other.getAttribute('aria-selected') === 'true');
+    const direction = current ? Math.sign(tabs.indexOf(tab) - tabs.indexOf(current)) : 1;
     for (const other of tabs) {
       const selected = other === tab;
       other.setAttribute('aria-selected', String(selected));
       other.tabIndex = selected ? 0 : -1;
-      const panel = document.getElementById(other.getAttribute('aria-controls') ?? '');
-      if (panel) panel.hidden = !selected;
       const id = other.id.replace('showcase-tab-', '');
       const caption = showcase?.querySelector<HTMLElement>(`[data-caption="${id}"]`);
       if (caption) caption.hidden = !selected;
     }
+    slide(current ? panelFor(current) : null, panelFor(tab), direction || 1);
     if (focus) tab.focus();
   };
 

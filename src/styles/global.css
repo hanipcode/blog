@@ -1201,9 +1201,16 @@ input {
 }
 
 /* Hidden captions still take up room, so the block is as tall as the longest one. */
+.showcase-caption {
+  transition:
+    opacity 280ms ease,
+    visibility 280ms;
+}
+
 .showcase-caption[hidden] {
   display: block;
   visibility: hidden;
+  opacity: 0;
 }
 
 .showcase-meta::before {
