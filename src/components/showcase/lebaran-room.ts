@@ -119,7 +119,7 @@ function leftWallFace() {
 // Back wall: living room on the left, kitchen on the right.
 function backWallFace() {
   return canvasTexture(WALL_PX, WALL_PY, (ctx) => {
-    const x = (value: number) => ((value - INNER) / (ROOM / 2 - INNER)) * WALL_PX;
+    const x = (value: number) => ((value - INNER) / (-INNER - INNER)) * WALL_PX;
     wallBase(ctx, x(0.25));
 
     // Selamat Hari Raya banner
@@ -166,10 +166,10 @@ function backWallFace() {
     const tileTop = wallY(2.65);
     const tileBottom = wallY(1.45);
     ctx.fillStyle = "#f4f7f6";
-    ctx.fillRect(x(0.35), tileTop, x(4.95) - x(0.35), tileBottom - tileTop);
+    ctx.fillRect(x(0.35), tileTop, x(4.7) - x(0.35), tileBottom - tileTop);
     ctx.strokeStyle = "#cfdcd8";
     ctx.lineWidth = 2;
-    for (let tx = x(0.35); tx < x(4.95); tx += 22) {
+    for (let tx = x(0.35); tx < x(4.7); tx += 22) {
       ctx.beginPath();
       ctx.moveTo(tx, tileTop);
       ctx.lineTo(tx, tileBottom);
@@ -178,10 +178,53 @@ function backWallFace() {
     for (let ty = tileTop; ty < tileBottom; ty += 22) {
       ctx.beginPath();
       ctx.moveTo(x(0.35), ty);
-      ctx.lineTo(x(4.95), ty);
+      ctx.lineTo(x(4.7), ty);
       ctx.stroke();
     }
     drawWindow(ctx, x(1.2), wallY(4.3), x(3.2) - x(1.2), wallY(2.95) - wallY(4.3));
+    paperGrain(ctx, WALL_PX, WALL_PY, 0.05);
+  });
+}
+
+// Right wall: the front door guests come through, and a clock. Its inner face maps z = -5 (back) to the left.
+function rightWallFace() {
+  return canvasTexture(WALL_PX, WALL_PY, (ctx) => {
+    const z = (value: number) => ((value + ROOM / 2) / ROOM) * WALL_PX;
+    wallBase(ctx, WALL_PX);
+    const left = z(1.0);
+    const right = z(3.0);
+    const top = wallY(3.4);
+    ctx.fillStyle = "#b9805a";
+    ctx.fillRect(left - 10, top - 10, right - left + 20, WALL_PY - top + 10);
+    ctx.fillStyle = "#9a6440";
+    ctx.fillRect(left, top, right - left, WALL_PY - top);
+    ctx.strokeStyle = "rgba(0,0,0,0.18)";
+    ctx.lineWidth = 4;
+    for (const [py, ph] of [[top + 16, 120], [top + 156, WALL_PY - top - 172]] as const) {
+      ctx.strokeRect(left + 16, py, right - left - 32, ph);
+    }
+    ctx.fillStyle = palette.gold;
+    ctx.beginPath();
+    ctx.arc(right - 26, wallY(1.7), 7, 0, Math.PI * 2);
+    ctx.fill();
+    // Clock
+    const cx = z(-1.6);
+    const cy = wallY(3.7);
+    ctx.fillStyle = "#fbf7ef";
+    ctx.beginPath();
+    ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#6b4a2e";
+    ctx.lineWidth = 6;
+    ctx.stroke();
+    ctx.strokeStyle = palette.outline;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx, cy - 22);
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + 16, cy + 6);
+    ctx.stroke();
     paperGrain(ctx, WALL_PX, WALL_PY, 0.05);
   });
 }
@@ -801,9 +844,6 @@ function hangingKetupat(ctx: CanvasRenderingContext2D) {
 
 export interface LebaranRoom {
   group: THREE.Group;
-  // The phone showing ShopeePoly; peeking dives into it.
-  phone: THREE.Object3D;
-  phoneHit: THREE.Object3D;
 }
 
 export function buildRoom(): LebaranRoom {
@@ -811,7 +851,8 @@ export function buildRoom(): LebaranRoom {
   const mat = (color: string, roughness = 0.85) => new THREE.MeshStandardMaterial({ color, roughness });
   const box = (w: number, h: number, d: number, material: THREE.Material | THREE.Material[], radius = 0.03) =>
     shadows(new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 2, radius), material));
-  const facing = Math.PI / 4;
+  // Cut-outs face the viewer, who looks straight into the room.
+  const facing = 0;
 
   // Floor slab: the room's own base
   const edge = new THREE.MeshStandardMaterial({ map: floorEdge(), roughness: 0.9 });
@@ -827,13 +868,19 @@ export function buildRoom(): LebaranRoom {
     wallEdge, wallEdge, wallEdge, wallEdge, wallEdge,
   ]);
   leftWall.position.set(-ROOM / 2 + WALL_THICKNESS / 2, FLOOR_TOP + WALL_HEIGHT / 2, 0);
-  const backWall = box(ROOM - WALL_THICKNESS, WALL_HEIGHT, WALL_THICKNESS, [
+  const backWall = box(ROOM - WALL_THICKNESS * 2, WALL_HEIGHT, WALL_THICKNESS, [
     wallEdge, wallEdge, wallEdge, wallEdge,
     new THREE.MeshStandardMaterial({ map: backWallFace(), roughness: 0.9 }),
     wallEdge,
   ]);
-  backWall.position.set(WALL_THICKNESS / 2, FLOOR_TOP + WALL_HEIGHT / 2, -ROOM / 2 + WALL_THICKNESS / 2);
-  group.add(leftWall, backWall);
+  backWall.position.set(0, FLOOR_TOP + WALL_HEIGHT / 2, -ROOM / 2 + WALL_THICKNESS / 2);
+  const rightWall = box(WALL_THICKNESS, WALL_HEIGHT, ROOM, [
+    wallEdge,
+    new THREE.MeshStandardMaterial({ map: rightWallFace(), roughness: 0.9 }),
+    wallEdge, wallEdge, wallEdge, wallEdge,
+  ]);
+  rightWall.position.set(ROOM / 2 - WALL_THICKNESS / 2, FLOOR_TOP + WALL_HEIGHT / 2, 0);
+  group.add(leftWall, backWall, rightWall);
 
   const wood = mat("#a8743f", 0.7);
 
@@ -908,7 +955,8 @@ export function buildRoom(): LebaranRoom {
   }
   const singles: [number, number, Omit<Figure, "x">][] = [
     [1.7, -2.3, { facing: -1, outfit: "#b5651d", lower: "sarong", headwear: "peci", hand: "tray" }],
-    [-3.3, 1.9, { facing: 1, outfit: "#fbf7ef", lower: "sarong", headwear: "peci", headwearColor: "#fbf7ef", hand: "cane" }],
+    // Grandpa arriving through the front door
+    [3.9, 2.3, { facing: -1, outfit: "#fbf7ef", lower: "sarong", headwear: "peci", headwearColor: "#fbf7ef", hand: "cane" }],
   ];
   for (const [x, z, figure] of singles) {
     const person = standee(cutout(280, 560, drawSingleFigure(figure)), adultHeight / 2, adultHeight);
@@ -949,12 +997,12 @@ export function buildRoom(): LebaranRoom {
   group.add(pot, plant);
 
   // Kitchen along the back wall
-  const cabinetX = 2.6;
+  const cabinetX = 2.55;
   const cabinetZ = INNER + 0.55;
   const light = mat("#d9b48a");
-  const cabinet = box(4.3, 1.45, 1.1, [light, light, light, light, new THREE.MeshStandardMaterial({ map: cabinetFront(), roughness: 0.8 }), light]);
+  const cabinet = box(4.2, 1.45, 1.1, [light, light, light, light, new THREE.MeshStandardMaterial({ map: cabinetFront(), roughness: 0.8 }), light]);
   cabinet.position.set(cabinetX, FLOOR_TOP + 0.725, cabinetZ);
-  const counter = box(4.45, 0.1, 1.22, mat("#ece7df", 0.5));
+  const counter = box(4.3, 0.1, 1.22, mat("#ece7df", 0.5));
   counter.position.set(cabinetX, FLOOR_TOP + 1.5, cabinetZ + 0.04);
   group.add(cabinet, counter);
   const counterTop = FLOOR_TOP + 1.55;
@@ -991,8 +1039,7 @@ export function buildRoom(): LebaranRoom {
   cookerLid.position.set(0.85, counterTop + 0.42, cabinetZ);
   group.add(riceCooker, cookerLid);
 
-  // Someone's phone left on the counter, open to ShopeePoly
-  const toViewer = new THREE.Vector3(1, 0, 1).normalize();
+  // Someone's phone propped on the counter, open to ShopeePoly (the game itself sits beside the diorama)
   const phone = new THREE.Group();
   const phoneBody = box(0.4, 0.75, 0.04, mat("#2b2b30", 0.35), 0.05);
   const screen = phoneScreen();
@@ -1003,27 +1050,19 @@ export function buildRoom(): LebaranRoom {
   phoneScreenMesh.position.z = 0.022;
   phone.add(phoneBody, phoneScreenMesh);
   // Propped against a little stand, leaning back toward the room, its bottom edge on the counter.
-  phone.position.set(1.75, counterTop + 0.33, cabinetZ + 0.15).addScaledVector(toViewer, 0.05);
+  phone.position.set(1.75, counterTop + 0.33, cabinetZ + 0.2);
   phone.rotation.set(-0.55, facing, 0, "YXZ");
   const phoneStand = box(0.36, 0.1, 0.22, mat("#d8c3a5", 0.8), 0.02);
   phoneStand.position.set(1.75, counterTop + 0.05, cabinetZ + 0.05);
   phoneStand.rotation.y = facing;
   group.add(phone, phoneStand);
-  // A generous invisible target around the phone so it's easy to open.
-  const phoneHit = new THREE.Mesh(
-    new THREE.BoxGeometry(0.9, 1.2, 0.8),
-    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false }),
-  );
-  phoneHit.position.copy(phone.position);
-  phoneHit.rotation.y = facing;
-  group.add(phoneHit);
 
   const shelf = box(1.0, 0.08, 0.4, wood, 0.02);
-  shelf.position.set(4.3, FLOOR_TOP + 3.4, INNER + 0.2);
+  shelf.position.set(3.95, FLOOR_TOP + 3.4, INNER + 0.2);
   group.add(shelf);
   for (const [dx, color] of [[-0.3, "#e9a93a"], [0, "#c0392b"], [0.3, "#6fb36b"]] as const) {
     const jar = shadows(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.28, 16), mat(color, 0.5)));
-    jar.position.set(4.3 + dx, FLOOR_TOP + 3.58, INNER + 0.2);
+    jar.position.set(3.95 + dx, FLOOR_TOP + 3.58, INNER + 0.2);
     group.add(jar);
   }
 
@@ -1033,5 +1072,5 @@ export function buildRoom(): LebaranRoom {
   mother.rotation.y = facing;
   group.add(mother);
 
-  return { group, phone, phoneHit };
+  return { group };
 }

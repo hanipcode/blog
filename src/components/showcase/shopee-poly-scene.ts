@@ -1,42 +1,25 @@
 import * as THREE from "three";
-import { easeInOut, type Animate, type Theme } from "./diorama-kit";
+import type { Animate, Theme } from "./diorama-kit";
 import { buildRoom } from "./lebaran-room";
 import { buildBoard } from "./shopee-poly-board";
 
-// The ShopeePoly showcase: a Lebaran living room where a young woman holds the
-// game up on her phone. Peeking at the phone dives into the playable board.
-
-export type ShowcaseMode = "room" | "game";
-
-export interface ShopeePolyScene {
-  peek: () => Promise<void>;
-  leave: () => Promise<void>;
-  roll: () => Promise<[number, number] | undefined>;
-  setActive: (active: boolean) => void;
-  setTheme: (theme: Theme) => void;
-  dispose: () => void;
-}
-
-interface Options {
-  onModeChange?: (mode: ShowcaseMode) => void;
-  onRolled?: (values: [number, number]) => void;
-  reducedMotion: boolean;
-  theme: Theme;
-}
+// The ShopeePoly showcase: a front-on Lebaran room diorama, and beside it a
+// phone mockup with the playable board rendered inside.
 
 interface View {
   position: THREE.Vector3;
   target: THREE.Vector3;
 }
 
-const views: Record<ShowcaseMode, View> = {
-  room: { position: new THREE.Vector3(15.5, 12.6, 15.5), target: new THREE.Vector3(0, 1.85, -0.2) },
-  game: { position: new THREE.Vector3(0, 17, 14.5), target: new THREE.Vector3(0, 0.4, 0.2) },
-};
+interface StageOptions {
+  reducedMotion: boolean;
+  view: View;
+  // Narrow canvases pull the camera back so the whole scene stays in frame.
+  fitAspect: number;
+}
 
-const sleep = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
-
-export function mountShopeePoly(canvas: HTMLCanvasElement, options: Options): ShopeePolyScene {
+// A renderer, daylight, a shadow-catching ground, and an on-demand render loop.
+function createStage(canvas: HTMLCanvasElement, options: StageOptions) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -51,7 +34,7 @@ export function mountShopeePoly(canvas: HTMLCanvasElement, options: Options): Sh
   scene.add(new THREE.HemisphereLight("#ffffff", "#e8d8bf", 1.6));
   scene.add(new THREE.AmbientLight("#ffffff", 0.6));
   const key = new THREE.DirectionalLight("#fff6ea", 2.4);
-  key.position.set(8, 15, 6);
+  key.position.set(5, 15, 9);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
   Object.assign(key.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10 });
@@ -68,7 +51,6 @@ export function mountShopeePoly(canvas: HTMLCanvasElement, options: Options): Sh
   ground.receiveShadow = true;
   scene.add(ground);
 
-  // Animation: a small set of tweens driven by an on-demand render loop.
   const animations = new Set<(now: number) => boolean>();
   const animate: Animate = (duration, step) =>
     new Promise<void>((resolve) => {
@@ -88,99 +70,7 @@ export function mountShopeePoly(canvas: HTMLCanvasElement, options: Options): Sh
       requestRender();
     });
 
-  const room = buildRoom();
-  scene.add(room.group);
-  const board = buildBoard(animate, camera);
-  board.group.visible = false;
-  scene.add(board.group);
-
-  let mode: ShowcaseMode = "room";
-  let transitioning = false;
-  const lookTarget = new THREE.Vector3();
-
-  function frameView(view: View) {
-    // Pull back on narrow screens so the whole diorama stays in frame.
-    const distance = camera.aspect < 1.25 ? 1.25 / Math.max(camera.aspect, 0.65) : 1;
-    camera.position.copy(view.target).add(view.position.clone().sub(view.target).multiplyScalar(distance));
-    lookTarget.copy(view.target);
-    camera.lookAt(lookTarget);
-  }
-
-  async function fade(to: 0 | 1) {
-    canvas.style.opacity = String(to);
-    if (!options.reducedMotion) await sleep(220);
-  }
-
-  async function peek() {
-    if (mode === "game" || transitioning) return;
-    transitioning = true;
-    // Dive into the phone, then cut to the board as if we fell into the screen.
-    const phone = new THREE.Vector3();
-    room.phone.getWorldPosition(phone);
-    const fromPosition = camera.position.clone();
-    const fromTarget = lookTarget.clone();
-    const toPosition = phone.clone().add(new THREE.Vector3(1.1, 0.5, 1.1));
-    await animate(700, (t) => {
-      const eased = easeInOut(t);
-      camera.position.lerpVectors(fromPosition, toPosition, eased);
-      lookTarget.lerpVectors(fromTarget, phone, eased);
-      camera.lookAt(lookTarget);
-    });
-    await fade(0);
-    room.group.visible = false;
-    board.group.visible = true;
-    mode = "game";
-    frameView(views.game);
-    options.onModeChange?.(mode);
-    requestRender();
-    await fade(1);
-    transitioning = false;
-  }
-
-  async function leave() {
-    if (mode === "room" || transitioning) return;
-    transitioning = true;
-    await fade(0);
-    board.group.visible = false;
-    room.group.visible = true;
-    mode = "room";
-    frameView(views.room);
-    options.onModeChange?.(mode);
-    requestRender();
-    await fade(1);
-    transitioning = false;
-  }
-
-  async function roll() {
-    if (mode !== "game") return undefined;
-    const values = await board.roll();
-    if (values) options.onRolled?.(values);
-    return values;
-  }
-
-  // Picking: the phone in the room, the dice or Choki on the board.
-  const raycaster = new THREE.Raycaster();
-  const pointer = new THREE.Vector2();
-  const hit = () => {
-    raycaster.setFromCamera(pointer, camera);
-    const targets = mode === "room" ? [room.phoneHit] : board.pickables;
-    return raycaster.intersectObjects(targets, true).length > 0;
-  };
-  const onPointerMove = (event: PointerEvent) => {
-    const bounds = canvas.getBoundingClientRect();
-    pointer.set(((event.clientX - bounds.left) / bounds.width) * 2 - 1, -((event.clientY - bounds.top) / bounds.height) * 2 + 1);
-    canvas.style.cursor = !transitioning && hit() ? "pointer" : "";
-  };
-  const onClick = (event: MouseEvent) => {
-    onPointerMove(event as PointerEvent);
-    if (transitioning || !hit()) return;
-    if (mode === "room") void peek();
-    else void roll();
-  };
-  canvas.addEventListener("pointermove", onPointerMove);
-  canvas.addEventListener("click", onClick);
-
-  // Render loop: draws only while something animates, and only on screen.
+  // Draws only while something animates, and only while on screen.
   let frame = 0;
   let active = true;
   function requestRender() {
@@ -200,25 +90,26 @@ export function mountShopeePoly(canvas: HTMLCanvasElement, options: Options): Sh
     renderer.setSize(clientWidth, clientHeight, false);
     camera.aspect = clientWidth / clientHeight;
     camera.updateProjectionMatrix();
-    if (!transitioning) frameView(views[mode]);
+    const { position, target } = options.view;
+    const distance = camera.aspect < options.fitAspect ? options.fitAspect / Math.max(camera.aspect, 0.45) : 1;
+    camera.position.copy(target).add(position.clone().sub(target).multiplyScalar(distance));
+    camera.lookAt(target);
     requestRender();
   }
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(canvas);
-
-  function setTheme(theme: Theme) {
-    (ground.material as THREE.ShadowMaterial).opacity = theme === "dark" ? 0.35 : 0.12;
-    requestRender();
-  }
-
-  setTheme(options.theme);
   resize();
 
   return {
-    peek,
-    leave,
-    roll,
-    setActive(next) {
+    scene,
+    camera,
+    animate,
+    requestRender,
+    setShadow(opacity: number) {
+      (ground.material as THREE.ShadowMaterial).opacity = opacity;
+      requestRender();
+    },
+    setActive(next: boolean) {
       active = next;
       if (active) requestRender();
       else {
@@ -226,12 +117,9 @@ export function mountShopeePoly(canvas: HTMLCanvasElement, options: Options): Sh
         frame = 0;
       }
     },
-    setTheme,
     dispose() {
       cancelAnimationFrame(frame);
       resizeObserver.disconnect();
-      canvas.removeEventListener("pointermove", onPointerMove);
-      canvas.removeEventListener("click", onClick);
       scene.traverse((object) => {
         if (object instanceof THREE.Mesh) {
           object.geometry.dispose();
@@ -243,6 +131,79 @@ export function mountShopeePoly(canvas: HTMLCanvasElement, options: Options): Sh
         }
       });
       renderer.dispose();
+    },
+  };
+}
+
+export interface RoomScene {
+  setActive: (active: boolean) => void;
+  setTheme: (theme: Theme) => void;
+  dispose: () => void;
+}
+
+export function mountRoom(canvas: HTMLCanvasElement, options: { reducedMotion: boolean; theme: Theme }): RoomScene {
+  const stage = createStage(canvas, {
+    reducedMotion: options.reducedMotion,
+    // Straight on, like looking into a dollhouse with the front wall removed.
+    view: { position: new THREE.Vector3(0, 9.5, 25.5), target: new THREE.Vector3(0, 2.2, -0.4) },
+    fitAspect: 1.3,
+  });
+  stage.scene.add(buildRoom().group);
+  const setTheme = (theme: Theme) => stage.setShadow(theme === "dark" ? 0.35 : 0.12);
+  setTheme(options.theme);
+  return { setActive: stage.setActive, setTheme, dispose: stage.dispose };
+}
+
+export interface BoardScene {
+  roll: () => Promise<[number, number] | undefined>;
+  setActive: (active: boolean) => void;
+  dispose: () => void;
+}
+
+export function mountBoard(
+  canvas: HTMLCanvasElement,
+  options: { reducedMotion: boolean; onRolled?: (values: [number, number]) => void },
+): BoardScene {
+  const stage = createStage(canvas, {
+    reducedMotion: options.reducedMotion,
+    view: { position: new THREE.Vector3(0, 21, 9.5), target: new THREE.Vector3(0, 0, 0.2) },
+    fitAspect: 1.05,
+  });
+  stage.setShadow(0.18);
+  const board = buildBoard(stage.animate, stage.camera);
+  stage.scene.add(board.group);
+
+  async function roll() {
+    const values = await board.roll();
+    if (values) options.onRolled?.(values);
+    return values;
+  }
+
+  // Tapping the dice or Choki rolls too.
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  const hit = (event: MouseEvent) => {
+    const bounds = canvas.getBoundingClientRect();
+    pointer.set(((event.clientX - bounds.left) / bounds.width) * 2 - 1, -((event.clientY - bounds.top) / bounds.height) * 2 + 1);
+    raycaster.setFromCamera(pointer, stage.camera);
+    return raycaster.intersectObjects(board.pickables, true).length > 0;
+  };
+  const onPointerMove = (event: PointerEvent) => {
+    canvas.style.cursor = hit(event) ? "pointer" : "";
+  };
+  const onClick = (event: MouseEvent) => {
+    if (hit(event)) void roll();
+  };
+  canvas.addEventListener("pointermove", onPointerMove);
+  canvas.addEventListener("click", onClick);
+
+  return {
+    roll,
+    setActive: stage.setActive,
+    dispose() {
+      canvas.removeEventListener("pointermove", onPointerMove);
+      canvas.removeEventListener("click", onClick);
+      stage.dispose();
     },
   };
 }

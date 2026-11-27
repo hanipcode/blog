@@ -29,9 +29,7 @@ export const profileByLocale = {
       caption:
         "Hanif led the five engineers behind {project}, the Monopoly game inside Shopee that reached one million daily players. Its Lebaran board sent Choki racing to the THR box.",
       meta: "Shopee Games · 2020–2022",
-      peek: "Peek at the phone",
       roll: "Roll the dice",
-      leave: "Back to the living room",
       rolled: "Rolled {a} and {b}",
       roomLabel:
         "A cardboard living room on Lebaran day: relatives trade Eid greetings, an uncle brings out ketupat, kids play a board game on the rug, mom cooks, and a phone on the kitchen counter is open to ShopeePoly",
@@ -196,9 +194,7 @@ export const profileByLocale = {
       caption:
         "Hanif memimpin lima engineer di balik {project}, game Monopoli di dalam Shopee yang mencapai satu juta pemain harian. Papan Lebarannya mengajak Choki berlomba ke Kotak THR.",
       meta: "Shopee Games · 2020–2022",
-      peek: "Intip ponselnya",
       roll: "Lempar dadu",
-      leave: "Kembali ke ruang keluarga",
       rolled: "Dadu {a} dan {b}",
       roomLabel:
         "Ruang keluarga dari kardus di hari Lebaran: kerabat saling bermaafan, paman membawa ketupat, anak-anak bermain monopoli di karpet, ibu memasak, dan ponsel di meja dapur membuka ShopeePoly",

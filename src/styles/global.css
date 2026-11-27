@@ -270,16 +270,14 @@ input {
 }
 
 .showcase-stage {
-  aspect-ratio: 16 / 10;
-  max-height: 36rem;
-  margin-inline: auto;
-  border-radius: 1.5rem;
-  transition: background-color 220ms ease;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 15rem;
+  align-items: center;
+  gap: 2.5rem;
 }
 
-/* Inside the tablet: the board sits on the game's orange screen. */
-.showcase[data-mode="game"] .showcase-stage {
-  background: linear-gradient(#f05d3b, #f58a52);
+.showcase-diorama {
+  aspect-ratio: 5 / 4;
 }
 
 .showcase-canvas {
@@ -288,7 +286,7 @@ input {
   height: 100%;
   opacity: 0;
   touch-action: pan-y;
-  transition: opacity 220ms ease;
+  transition: opacity 300ms ease;
 }
 
 .showcase[data-ready] .showcase-canvas {
@@ -299,9 +297,97 @@ input {
   display: none;
 }
 
+/* Phone mockup: frame, dynamic island, and the game's orange screen */
+.showcase-phone {
+  position: relative;
+  aspect-ratio: 9 / 19;
+  padding: 0.6rem;
+  border-radius: 2.75rem;
+  background: #1d1d1f;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.12),
+    0 1px 2px rgb(0 0 0 / 0.12),
+    0 24px 48px -16px rgb(0 0 0 / 0.35);
+}
+
+.showcase-phone::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 1.15rem;
+  left: 50%;
+  width: 5.25rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  background: #1d1d1f;
+  translate: -50% 0;
+}
+
+.phone-screen {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 2.2rem;
+  background: linear-gradient(#f05d3b, #f58a52);
+  color: #ffffff;
+}
+
+.phone-header {
+  padding: 3rem 1rem 0;
+  text-align: center;
+}
+
+.phone-title {
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.phone-tagline {
+  margin-top: 0.125rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+.phone-screen .showcase-canvas {
+  flex: none;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  margin-top: 0.75rem;
+}
+
+.phone-roll {
+  margin: auto 1.25rem 1.75rem;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #d73a1e;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 0 rgb(0 0 0 / 0.15);
+  transition: transform 120ms ease;
+}
+
+.phone-roll:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+.phone-roll:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.phone-roll:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
 .showcase figcaption {
   max-width: 36rem;
-  margin: 0.75rem auto 0;
+  margin: 1.5rem auto 0;
   color: var(--muted);
   font-size: 0.875rem;
   text-align: center;
@@ -312,31 +398,27 @@ input {
   color: var(--ink);
 }
 
-.showcase-meta::before,
-.showcase-action::before {
+.showcase-meta::before {
   content: "·";
   display: inline-block;
   margin-inline: 0.5em;
   color: var(--muted);
 }
 
-.showcase-action {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  cursor: pointer;
-  text-decoration: underline dashed var(--line-strong);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.3em;
-}
+@media (max-width: 44rem) {
+  .showcase-stage {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 1.5rem;
+  }
 
-.showcase-action:hover {
-  text-decoration-color: currentColor;
-}
+  .showcase-diorama {
+    width: 100%;
+  }
 
-.showcase-action[hidden] {
-  display: none;
+  .showcase-phone {
+    width: min(13.5rem, 62vw);
+  }
 }
 
 .section {
