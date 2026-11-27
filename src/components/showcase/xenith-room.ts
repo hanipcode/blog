@@ -227,7 +227,7 @@ interface Resident {
 
 const residents: Record<Country, Resident[]> = {
   cambodia: [{ person: { outfit: "#3e63dd", bottom: "#c0612b", hair: "short", pose: "scan", facing: 1 }, dx: -0.3, dz: 0.2 }],
-  vietnam: [{ person: { outfit: "#fbf7ef", bottom: "#2b2b2f", hair: "nonla", pose: "scan", facing: 1 }, dx: -0.3, dz: 0.2 }],
+  vietnam: [{ person: { outfit: "#f4c2cf", bottom: "#2b2b2f", hair: "bun", pose: "scan", facing: 1 }, dx: -0.3, dz: 0.2 }],
   indonesia: [
     { person: { outfit: "#e5484d", bottom: "#3e6e8e", hair: "short", pose: "scan", facing: 1 }, dx: -0.75, dz: 0.25 },
     { person: { outfit: "#f6c453", bottom: "#5b4a8a", hair: "hijab", pose: "cheer", facing: -1 }, dx: 0.75, dz: 0.15 },

@@ -263,7 +263,7 @@ function drawQrisStand(ctx: CanvasRenderingContext2D) {
 export interface Person {
   outfit: string;
   bottom: string;
-  hair: "short" | "bun" | "hijab" | "cap" | "nonla";
+  hair: "short" | "bun" | "hijab" | "cap";
   pose: "cheer" | "scan" | "barista";
   apron?: string;
   facing: 1 | -1;
@@ -403,25 +403,6 @@ export function drawPerson(style: Person) {
       }
       ctx.fill();
       outline(ctx);
-      if (style.hair === "nonla") {
-        // Vietnamese conical hat
-        ctx.fillStyle = "#ecd59b";
-        ctx.beginPath();
-        ctx.moveTo(hx - 84, hy - 12);
-        ctx.quadraticCurveTo(hx, hy - 2, hx + 84, hy - 12);
-        ctx.lineTo(hx, hy - 80);
-        ctx.closePath();
-        ctx.fill();
-        outline(ctx);
-        ctx.strokeStyle = "rgba(0,0,0,0.15)";
-        ctx.lineWidth = 3;
-        for (const t of [0.35, 0.65]) {
-          ctx.beginPath();
-          ctx.moveTo(hx - 84 * t, hy - 80 + 68 * t);
-          ctx.lineTo(hx + 84 * t, hy - 80 + 68 * t);
-          ctx.stroke();
-        }
-      }
     }
     // Face, turned toward what they're doing
     ctx.strokeStyle = inkOutline;
