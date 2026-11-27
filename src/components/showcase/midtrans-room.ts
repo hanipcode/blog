@@ -264,7 +264,7 @@ interface Person {
   outfit: string;
   bottom: string;
   hair: "short" | "bun" | "hijab" | "cap";
-  pose: "cheer" | "scan" | "barista" | "sip";
+  pose: "cheer" | "scan" | "barista";
   apron?: string;
   facing: 1 | -1;
 }
@@ -360,17 +360,6 @@ function drawPerson(style: Person) {
       limb(ctx, [[96, 206], [88, 268], [104, 300]], style.outfit, 24);
       dot(ctx, 106, 302, 12, skin);
     }
-    if (style.pose === "sip") {
-      limb(ctx, [[150, 206], [184, 200], [180, 150]], style.outfit, 24);
-      ctx.fillStyle = "#fbf7ef";
-      ctx.beginPath();
-      ctx.roundRect(168, 120, 30, 36, 6);
-      ctx.fill();
-      outline(ctx);
-      dot(ctx, 182, 156, 12, skin);
-      limb(ctx, [[96, 206], [88, 268], [104, 300]], style.outfit, 24);
-      dot(ctx, 106, 302, 12, skin);
-    }
 
     // Head
     const hx = 140;
@@ -447,6 +436,108 @@ function drawPerson(style: Person) {
       ctx.arc(hx + 20, hy + 24, 10, 0.1 * Math.PI, 0.9 * Math.PI);
       ctx.stroke();
     }
+  };
+}
+
+// The merchant seen from behind, seated at her desk and working on the
+// dashboard: hijab, shoulders and elbows out toward the keyboard. The bottom
+// of the drawing is the seat line; her legs are under the desk.
+function drawMerchantAtDesk(ctx: CanvasRenderingContext2D) {
+  ctx.lineJoin = "round";
+  // Elbows bent forward toward the keyboard
+  for (const side of [-1, 1]) {
+    limb(ctx, [[130 + side * 46, 150], [130 + side * 70, 214], [130 + side * 40, 236]], "#f6c453", 26);
+  }
+  // Back and shoulders
+  ctx.fillStyle = "#f6c453";
+  ctx.beginPath();
+  ctx.moveTo(62, 300);
+  ctx.quadraticCurveTo(58, 150, 130, 136);
+  ctx.quadraticCurveTo(202, 150, 198, 300);
+  ctx.closePath();
+  ctx.fill();
+  outline(ctx);
+  // Hijab draped over head, neck and shoulders
+  ctx.fillStyle = "#c98fb0";
+  ctx.beginPath();
+  ctx.moveTo(130, 20);
+  ctx.quadraticCurveTo(192, 22, 194, 96);
+  ctx.quadraticCurveTo(200, 170, 172, 196);
+  ctx.quadraticCurveTo(130, 210, 88, 196);
+  ctx.quadraticCurveTo(60, 170, 66, 96);
+  ctx.quadraticCurveTo(68, 22, 130, 20);
+  ctx.fill();
+  outline(ctx);
+  ctx.strokeStyle = "rgba(0,0,0,0.12)";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(130, 44);
+  ctx.quadraticCurveTo(122, 130, 130, 200);
+  ctx.stroke();
+}
+
+// A customer sitting on a café chair, side-on and facing left toward her table,
+// sipping coffee. Feet touch the bottom of the drawing; the seat sits 37.5% up.
+function drawSeatedPerson(style: { outfit: string; bottom: string }) {
+  return (ctx: CanvasRenderingContext2D) => {
+    ctx.lineJoin = "round";
+    const hairColor = "#2d211c";
+    // Shins down to the floor, shoes pointing toward the table
+    for (const [x, shade] of [[118, "#3a2e28"], [100, "#4a3a32"]] as const) {
+      limb(ctx, [[x, 250], [x - 6, 380]], style.bottom, 30);
+      ctx.fillStyle = shade;
+      ctx.beginPath();
+      ctx.ellipse(x - 18, 388, 26, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+      outline(ctx);
+    }
+    // Thighs along the seat
+    limb(ctx, [[176, 238], [110, 246]], style.bottom, 40);
+    // Back arm resting on the knee
+    limb(ctx, [[176, 158], [150, 214], [114, 230]], style.outfit, 24);
+    dot(ctx, 112, 230, 12, skin);
+    // Body, sitting upright
+    ctx.fillStyle = style.outfit;
+    ctx.beginPath();
+    ctx.roundRect(140, 116, 80, 138, 30);
+    ctx.fill();
+    outline(ctx);
+    // Front arm raising the cup to her mouth
+    limb(ctx, [[160, 140], [124, 182], [120, 120]], style.outfit, 24);
+    ctx.fillStyle = "#fbf7ef";
+    ctx.beginPath();
+    ctx.roundRect(104, 88, 30, 36, 6);
+    ctx.fill();
+    outline(ctx);
+    ctx.fillStyle = "#8a5a3c";
+    ctx.fillRect(108, 96, 22, 8);
+    dot(ctx, 122, 124, 12, skin);
+    // Head in profile with a bun
+    dot(ctx, 208, 34, 18, hairColor);
+    ctx.fillStyle = skin;
+    ctx.beginPath();
+    ctx.ellipse(170, 70, 42, 44, 0, 0, Math.PI * 2);
+    ctx.fill();
+    outline(ctx);
+    ctx.fillStyle = hairColor;
+    ctx.beginPath();
+    ctx.moveTo(212, 82);
+    ctx.quadraticCurveTo(216, 24, 168, 24);
+    ctx.quadraticCurveTo(136, 26, 130, 54);
+    ctx.quadraticCurveTo(170, 44, 188, 70);
+    ctx.quadraticCurveTo(200, 80, 212, 82);
+    ctx.fill();
+    outline(ctx);
+    // Closed, content eye and blush
+    ctx.strokeStyle = inkOutline;
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(148, 70, 7, Math.PI * 1.1, Math.PI * 1.9);
+    ctx.stroke();
+    ctx.fillStyle = "#f4a09a";
+    ctx.beginPath();
+    ctx.ellipse(152, 90, 9, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
   };
 }
 
@@ -545,8 +636,28 @@ export function buildMidtransRoom() {
 
   const personHeight = 2.55;
   const personWidth = personHeight * (260 / 500);
-  const owner = standee(cutout(260, 500, drawPerson({ outfit: "#f6c453", bottom: "#3e6e8e", hair: "hijab", pose: "cheer", facing: -1 })), personWidth, personHeight);
-  owner.position.set(-1.45, FLOOR_TOP, -0.6);
+  // Office chair pulled up to the desk, and the owner working at the dashboard
+  const officeX = deskX - 0.2;
+  const officeZ = deskZ + 1.05;
+  const officeSeatTop = FLOOR_TOP + 0.72;
+  const chairFabric = mat("#3b4a6b", 0.8);
+  const officeSeat = box(0.62, 0.1, 0.58, chairFabric, 0.05);
+  officeSeat.position.set(officeX, officeSeatTop - 0.05, officeZ);
+  const officeBack = box(0.6, 0.5, 0.08, chairFabric, 0.06);
+  officeBack.position.set(officeX, officeSeatTop + 0.32, officeZ + 0.3);
+  const chairPole = shadows(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.55, 8), mat("#2b2b30")));
+  chairPole.position.set(officeX, FLOOR_TOP + 0.37, officeZ);
+  office.add(officeSeat, officeBack, chairPole);
+  for (let i = 0; i < 5; i++) {
+    const angle = (i / 5) * Math.PI * 2;
+    const spoke = box(0.34, 0.04, 0.06, mat("#2b2b30"), 0.02);
+    spoke.position.set(officeX + Math.cos(angle) * 0.17, FLOOR_TOP + 0.08, officeZ + Math.sin(angle) * 0.17);
+    spoke.rotation.y = -angle;
+    office.add(spoke);
+  }
+  const ownerHeight = 1.4;
+  const owner = standee(cutout(260, 300, drawMerchantAtDesk), ownerHeight * (260 / 300), ownerHeight);
+  owner.position.set(officeX, officeSeatTop, officeZ + 0.12);
   office.add(owner);
 
   // Coffee shop: counter, espresso machine, QRIS stand, pendant lamps, barista and customers
@@ -613,12 +724,29 @@ export function buildMidtransRoom() {
 
   // A regular at a small table by the window
   const tableTop = shadows(new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.06, 24), mat("#ece7df", 0.5)));
-  tableTop.position.set(4.4, FLOOR_TOP + 0.95, 1.3);
+  tableTop.position.set(4.3, FLOOR_TOP + 0.95, 1.3);
   const tableLeg = shadows(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.92, 8), mat("#2b2b30")));
-  tableLeg.position.set(4.4, FLOOR_TOP + 0.46, 1.3);
+  tableLeg.position.set(4.3, FLOOR_TOP + 0.46, 1.3);
   shop.add(tableTop, tableLeg);
-  const regular = standee(cutout(260, 500, drawPerson({ outfit: "#7fb59a", bottom: "#c9a77a", hair: "bun", pose: "sip", facing: -1 })), personWidth, personHeight);
-  regular.position.set(4.95, FLOOR_TOP, 1.75);
+  // Café chair: seat, backrest and four thin legs
+  const chairX = 5.0;
+  const chairZ = 1.35;
+  const seatHeight = 0.75;
+  const chairWood = mat("#6b4a2e", 0.6);
+  const seat = box(0.5, 0.06, 0.5, chairWood, 0.03);
+  seat.position.set(chairX, FLOOR_TOP + seatHeight - 0.03, chairZ);
+  const backrest = box(0.06, 0.6, 0.5, chairWood, 0.03);
+  backrest.position.set(chairX + 0.24, FLOOR_TOP + seatHeight + 0.3, chairZ);
+  shop.add(seat, backrest);
+  for (const [dx, dz] of [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]]) {
+    const leg = shadows(new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, seatHeight - 0.06, 6), mat("#2b2b30")));
+    leg.position.set(chairX + dx, FLOOR_TOP + (seatHeight - 0.06) / 2, chairZ + dz);
+    shop.add(leg);
+  }
+  // The seat line is 37.5% up the drawing, so this height puts it on the chair.
+  const seatedHeight = seatHeight / 0.375;
+  const regular = standee(cutout(260, 400, drawSeatedPerson({ outfit: "#7fb59a", bottom: "#c9a77a" })), seatedHeight * (260 / 400), seatedHeight);
+  regular.position.set(chairX - 0.12, FLOOR_TOP, chairZ + 0.28);
   shop.add(regular);
 
   // Paper money flying from the customer's phone, across the tear, to the dashboard
@@ -626,10 +754,11 @@ export function buildMidtransRoom() {
   const coin = { draw: drawCoin, width: 0.32, height: 0.32, px: [128, 128] as [number, number] };
   arcAcrossTear(
     group,
-    new THREE.Vector3(counterX + 0.9, FLOOR_TOP + 2.1, counterZ + 1.4),
-    new THREE.Vector3(deskX + 0.4, FLOOR_TOP + 2.3, deskZ + 0.3),
+    // Starts above the customer (away from the barista) and arcs over everyone's heads.
+    new THREE.Vector3(counterX - 0.6, FLOOR_TOP + 3.0, counterZ + 1.3),
+    new THREE.Vector3(deskX + 0.4, FLOOR_TOP + 2.6, deskZ + 0.3),
     [note("#e5484d", "#b8323a"), coin, note("#3e63dd", "#2a47a8"), coin, note("#e5484d", "#b8323a"), note("#30a46c", "#1f7a4f")],
-    1.2,
+    0.7,
   );
 
   return { group };

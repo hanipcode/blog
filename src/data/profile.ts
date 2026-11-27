@@ -32,7 +32,7 @@ export const profileByLocale = {
           "At Gojek, Hanif worked on the {project} merchant dashboard, moving a mature Rails app to React piece by piece. Bridge components let merchants keep selling while the screens changed underneath them.",
         meta: "Gojek / Midtrans · 2022–2023",
         roomLabel:
-          "A torn cardboard diorama: on one side a coffee shop owner cheers at her Midtrans dashboard in the back office; on the other, a customer pays at the counter by scanning a QRIS code, and paper money flies across the tear",
+          "A torn cardboard diorama: on one side a coffee shop owner works at her Midtrans dashboard in the back office; on the other, a customer pays at the counter by scanning a QRIS code, and paper money flies across the tear",
         migrationLabel: "Migrating the merchant dashboard from Rails to React",
         bridgeNote:
           "To ease the migration, Hanif built react-bridge, which lets React components run inside Rails pages.",
@@ -233,7 +233,7 @@ export const profileByLocale = {
           "Di Gojek, Hanif mengerjakan dashboard merchant {project}, memindahkan aplikasi Rails yang matang ke React sedikit demi sedikit. Komponen jembatan membuat merchant tetap berjualan selagi layarnya berganti di belakang layar.",
         meta: "Gojek / Midtrans · 2022–2023",
         roomLabel:
-          "Diorama kardus yang robek: di satu sisi pemilik kedai kopi bersorak melihat dashboard Midtrans di ruang belakang; di sisi lain, pelanggan membayar di kasir dengan memindai QRIS, dan uang kertas beterbangan melintasi robekan",
+          "Diorama kardus yang robek: di satu sisi pemilik kedai kopi bekerja di depan dashboard Midtrans di ruang belakang; di sisi lain, pelanggan membayar di kasir dengan memindai QRIS, dan uang kertas beterbangan melintasi robekan",
         migrationLabel: "Migrasi dashboard merchant dari Rails ke React",
         bridgeNote:
           "Untuk memudahkan migrasi, Hanif membuat react-bridge, sehingga komponen React bisa dipakai di halaman Rails.",
