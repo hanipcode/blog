@@ -33,14 +33,9 @@ export const profileByLocale = {
         meta: "Gojek / Midtrans · 2022–2023",
         roomLabel:
           "A torn cardboard diorama: on one side a coffee shop owner cheers at her Midtrans dashboard in the back office; on the other, a customer pays at the counter by scanning a QRIS code, and paper money flies across the tear",
-        dashboardLabel: "Midtrans merchant dashboard",
-        merchant: "Kopi Senja",
-        todaySales: "Today's sales",
-        transactionsCount: "transactions",
-        transactions: "Latest transactions",
-        settlement: "Settlement",
-        simulate: "Simulate a payment",
-        paid: "New payment: {amount} via {method}",
+        migrationLabel: "Migrating the merchant dashboard from Rails to React",
+        bridgeNote:
+          "To ease the migration, Hanif built react-bridge, which lets React components run inside Rails pages.",
       },
       hlwint: {
         caption:
@@ -239,14 +234,9 @@ export const profileByLocale = {
         meta: "Gojek / Midtrans · 2022–2023",
         roomLabel:
           "Diorama kardus yang robek: di satu sisi pemilik kedai kopi bersorak melihat dashboard Midtrans di ruang belakang; di sisi lain, pelanggan membayar di kasir dengan memindai QRIS, dan uang kertas beterbangan melintasi robekan",
-        dashboardLabel: "Dashboard merchant Midtrans",
-        merchant: "Kopi Senja",
-        todaySales: "Penjualan hari ini",
-        transactionsCount: "transaksi",
-        transactions: "Transaksi terbaru",
-        settlement: "Settlement",
-        simulate: "Simulasikan pembayaran",
-        paid: "Pembayaran baru: {amount} lewat {method}",
+        migrationLabel: "Migrasi dashboard merchant dari Rails ke React",
+        bridgeNote:
+          "Untuk memudahkan migrasi, Hanif membuat react-bridge, sehingga komponen React bisa dipakai di halaman Rails.",
       },
       hlwint: {
         caption:

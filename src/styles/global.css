@@ -280,6 +280,12 @@ input {
   aspect-ratio: 5 / 4;
 }
 
+/* Torn two-room dioramas are wide; a wider canvas drops the empty bands above and below. */
+[data-showcase="hlwint"] .showcase-diorama,
+[data-showcase="midtrans"] .showcase-diorama {
+  aspect-ratio: 16 / 10;
+}
+
 .showcase-canvas {
   display: block;
   width: 100%;
@@ -759,200 +765,147 @@ input {
   outline-offset: 3px;
 }
 
-/* Midtrans: the merchant dashboard on a phone */
-.mt-screen {
-  background: #f4f6fb;
-  color: #0b2149;
+/* Midtrans: Rails to React, as die-cut stickers joined by a dashed path */
+.mt-migration {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 240 / 300;
 }
 
-.mt-header {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 2.75rem 1rem 0.85rem;
-  background: #0b2149;
-  color: #ffffff;
+.mt-path {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
-.mt-wordmark {
-  font-size: 1rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+.mt-path path {
+  fill: none;
+  stroke: var(--muted);
+  stroke-dasharray: 2 9;
+  stroke-linecap: round;
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+  animation: mt-march 1.2s linear infinite;
 }
 
-.mt-merchant {
-  padding: 0.2rem 0.55rem;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.14);
-  font-size: 0.6875rem;
-  font-weight: 600;
-}
-
-.mt-card {
-  flex-shrink: 0;
-  margin: 0.75rem 0.75rem 0;
-  padding: 0.8rem 0.85rem 0.7rem;
-  border-radius: 0.9rem;
-  background: #ffffff;
-  box-shadow: 0 1px 2px rgb(11 33 73 / 0.08);
-}
-
-.mt-label,
-.mt-count,
-.mt-section {
-  color: #5b6b8a;
-  font-size: 0.6875rem;
-  font-weight: 600;
-}
-
-.mt-total {
-  margin-top: 0.1rem;
-  font-size: 1.3rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-
-.mt-bars {
-  display: flex;
-  align-items: flex-end;
-  gap: 0.3rem;
-  height: 2rem;
-  margin-top: 0.55rem;
-}
-
-.mt-bars span {
-  flex: 1;
-  height: var(--h);
-  border-radius: 0.2rem 0.2rem 0 0;
-  background: #b9cdf6;
-  transition: height 400ms ease;
-}
-
-.mt-bars span:last-child {
-  background: #1e6ff1;
-}
-
-.mt-section {
-  margin: 0.85rem 1rem 0.35rem;
-}
-
-/* The list takes the space that's left and clips older rows, so the screen never scrolls. */
-.mt-list {
+.mt-sticker {
+  position: relative;
   display: grid;
-  flex: 1;
-  align-content: start;
-  gap: 0.4rem;
-  min-height: 0;
-  margin: 0 0.75rem;
-  overflow: hidden;
-  mask-image: linear-gradient(#000 calc(100% - 1.5rem), transparent);
-}
-
-.mt-list li {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0.5rem 0.6rem;
-  border-radius: 0.7rem;
-  background: #ffffff;
-  font-size: 0.6875rem;
-  box-shadow: 0 1px 2px rgb(11 33 73 / 0.06);
-}
-
-.mt-new {
-  animation: mt-arrive 700ms ease both;
-}
-
-.mt-method {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 50%;
-  background: #e5484d;
-  color: #ffffff;
-  font-size: 0.5625rem;
-  font-weight: 800;
-}
-
-.mt-method[data-method="GoPay"] {
-  background: #00aed6;
-}
-
-.mt-method[data-method="Card"] {
-  background: #eef2f9;
-  font-size: 0.8rem;
-}
-
-.mt-method[data-method="VA"] {
-  background: #f5b72a;
-}
-
-.mt-what,
-.mt-amount {
-  display: grid;
-}
-
-.mt-what {
-  flex: 1;
-  min-width: 0;
-}
-
-.mt-amount {
-  justify-items: end;
-  font-variant-numeric: tabular-nums;
-}
-
-.mt-list small {
-  color: #7a88a5;
-  font-size: 0.625rem;
-}
-
-.mt-list .mt-status {
-  color: #22a06b;
-  font-weight: 700;
-}
-
-.mt-simulate {
-  flex-shrink: 0;
-  margin: 0.6rem 0.75rem 1.5rem;
-  padding: 0.75rem 1rem;
+  justify-items: center;
+  gap: 0.2rem;
+  width: 27%;
+  margin: 0;
+  padding: 0;
   border: 0;
-  border-radius: 999px;
-  background: #1e6ff1;
-  color: #ffffff;
-  font-weight: 700;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  /* White die-cut border around the artwork, then a soft drop shadow */
+  filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff)
+    drop-shadow(0 6px 8px rgb(0 0 0 / 0.22));
+  transition: transform 180ms ease;
+}
+
+.mt-sticker svg {
+  width: 100%;
+  height: auto;
+}
+
+.mt-sticker figcaption,
+.mt-bridge-label {
+  padding: 0.15rem 0.55rem;
   white-space: nowrap;
-  cursor: pointer;
-  box-shadow: 0 2px 0 rgb(0 0 0 / 0.15);
-  transition: transform 120ms ease;
+  border-radius: 999px;
+  background: #fff;
+  color: #20232a;
+  font-size: 0.6875rem;
+  font-weight: 700;
 }
 
-.mt-simulate:active {
-  transform: translateY(1px) scale(0.98);
+.mt-rails {
+  position: absolute;
+  top: 2%;
+  left: 8%;
+  rotate: -7deg;
 }
 
-.mt-simulate:focus-visible {
-  outline: 2px solid #0b2149;
-  outline-offset: 3px;
+.mt-react {
+  position: absolute;
+  right: 8%;
+  bottom: 2%;
+  rotate: 6deg;
 }
 
-@keyframes mt-arrive {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
-    background: #e6f6ee;
+.mt-bridge-wrap {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  width: 34%;
+  display: grid;
+  place-items: center;
+  translate: -50% -50%;
+}
+
+.mt-bridge-wrap .mt-bridge {
+  width: 100%;
+  rotate: -3deg;
+  cursor: help;
+}
+
+.mt-bridge:hover,
+.mt-bridge:focus-visible,
+.mt-bridge[aria-expanded="true"] {
+  transform: scale(1.08) rotate(3deg);
+}
+
+.mt-bridge:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+  border-radius: 50%;
+}
+
+.mt-bridge-note {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(100% - 0.75rem);
+  left: 50%;
+  width: 14rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 0.75rem;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  translate: -50% 4px;
+  transition:
+    opacity 160ms ease,
+    translate 160ms ease;
+}
+
+.mt-bridge-wrap:hover .mt-bridge-note,
+.mt-bridge:focus-visible + .mt-bridge-note,
+.mt-bridge[aria-expanded="true"] + .mt-bridge-note {
+  opacity: 1;
+  translate: -50% 0;
+}
+
+@keyframes mt-march {
+  to {
+    stroke-dashoffset: -22;
   }
-  40% {
-    opacity: 1;
-    transform: none;
-    background: #e6f6ee;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-path path {
+    animation: none;
   }
 }
+
 
 .showcase-caption {
   max-width: 36rem;
@@ -989,13 +942,8 @@ input {
     width: min(13.5rem, 62vw);
   }
 
-  .mt-bars {
-    display: none;
-  }
-
-  .mt-simulate {
-    padding-inline: 0.5rem;
-    font-size: 0.8125rem;
+  .mt-migration {
+    width: min(15rem, 75vw);
   }
 }
 
