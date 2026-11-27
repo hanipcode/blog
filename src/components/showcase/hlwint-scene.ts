@@ -15,7 +15,7 @@ export interface HlwintScene {
 export function mountHlwintRoom(canvas: HTMLCanvasElement, options: { reducedMotion: boolean; theme: Theme }): HlwintScene {
   const stage = createStage(canvas, {
     reducedMotion: options.reducedMotion,
-    view: { position: new THREE.Vector3(0, 9.4, 28.5), target: new THREE.Vector3(0, 2.0, -0.4) },
+    view: { position: new THREE.Vector3(0, 7.6, 22.5), target: new THREE.Vector3(0, 2.0, -0.4) },
     fitAspect: 1.35,
   });
   stage.scene.add(buildHlwintRoom().group);

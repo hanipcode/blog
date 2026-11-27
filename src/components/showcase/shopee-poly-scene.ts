@@ -17,7 +17,7 @@ export function mountRoom(canvas: HTMLCanvasElement, options: { reducedMotion: b
   const stage = createStage(canvas, {
     reducedMotion: options.reducedMotion,
     // Straight on, like looking into a dollhouse with the front wall removed.
-    view: { position: new THREE.Vector3(0, 9.5, 25.5), target: new THREE.Vector3(0, 2.2, -0.4) },
+    view: { position: new THREE.Vector3(0, 8.9, 23.8), target: new THREE.Vector3(0, 2.2, -0.4) },
     fitAspect: 1.3,
   });
   stage.scene.add(buildRoom().group);
