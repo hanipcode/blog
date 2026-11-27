@@ -25,6 +25,7 @@ export const profileByLocale = {
       reach:
         "You can reach me at {x} and via {email}. You can see some of my code on {github}, and where I have worked on {linkedin}.",
     },
+    showcasesLabel: "Projects",
     showcases: {
       hlwint: {
         caption:
@@ -207,6 +208,7 @@ export const profileByLocale = {
       reach:
         "Anda bisa menghubungi saya di {x} dan lewat {email}. Sebagian kode saya ada di {github}, dan riwayat kerja saya di {linkedin}.",
     },
+    showcasesLabel: "Proyek",
     showcases: {
       hlwint: {
         caption:

@@ -1,0 +1,88 @@
+---
+import type { Locale } from '@lib/i18n';
+import { profileByLocale } from '../../data/profile';
+import HlwintStage from './HlwintStage.astro';
+import ShopeePolyStage from './ShopeePolyStage.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const profile = profileByLocale[locale];
+// In career order. Only the selected project's scene loads; the rest load when picked.
+const projects = [
+  { id: 'hlwint', name: 'HlwintLive', copy: profile.showcases.hlwint, Stage: HlwintStage },
+  { id: 'shopeepoly', name: 'ShopeePoly', copy: profile.showcases.shopeepoly, Stage: ShopeePolyStage },
+] as const;
+---
+
+<section class="showcase" aria-label={profile.showcasesLabel}>
+  {projects.map(({ id, Stage }, index) => (
+    <div class="showcase-tabpanel" id={`showcase-${id}`} role="tabpanel" aria-labelledby={`showcase-tab-${id}`} hidden={index !== 0}>
+      <Stage {locale} />
+    </div>
+  ))}
+
+  <div class="showcase-tabs" role="tablist" aria-label={profile.showcasesLabel}>
+    {projects.map(({ id, name }, index) => (
+      <button
+        class="showcase-tab"
+        type="button"
+        role="tab"
+        id={`showcase-tab-${id}`}
+        aria-controls={`showcase-${id}`}
+        aria-selected={index === 0 ? 'true' : 'false'}
+        tabindex={index === 0 ? 0 : -1}
+        title={name}
+      >
+        <img src={`/showcase/${id}.webp`} alt={name} width="120" height="72" loading="lazy" decoding="async" />
+      </button>
+    ))}
+  </div>
+
+  {projects.map(({ id, name, copy }, index) => {
+    const [before, after] = copy.caption.split('{project}');
+    return (
+      <p class="showcase-caption" data-caption={id} hidden={index !== 0}>
+        {before}<span class="showcase-project">{name}</span>{after}
+        <span class="showcase-meta">{copy.meta}</span>
+      </p>
+    );
+  })}
+</section>
+
+<script>
+  // ARIA tabs: click or arrow keys pick a project; its panel and caption show, the rest hide.
+  const showcase = document.querySelector<HTMLElement>('.showcase');
+  const tabs = [...(showcase?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? [])];
+
+  const select = (tab: HTMLButtonElement, focus: boolean) => {
+    for (const other of tabs) {
+      const selected = other === tab;
+      other.setAttribute('aria-selected', String(selected));
+      other.tabIndex = selected ? 0 : -1;
+      const panel = document.getElementById(other.getAttribute('aria-controls') ?? '');
+      if (panel) panel.hidden = !selected;
+      const id = other.id.replace('showcase-tab-', '');
+      const caption = showcase?.querySelector<HTMLElement>(`[data-caption="${id}"]`);
+      if (caption) caption.hidden = !selected;
+    }
+    if (focus) tab.focus();
+  };
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => select(tab, false));
+    tab.addEventListener('keydown', (event) => {
+      const next = {
+        ArrowRight: tabs[(index + 1) % tabs.length],
+        ArrowLeft: tabs[(index - 1 + tabs.length) % tabs.length],
+        Home: tabs[0],
+        End: tabs[tabs.length - 1],
+      }[event.key];
+      if (!next) return;
+      event.preventDefault();
+      select(next, true);
+    });
+  });
+</script>

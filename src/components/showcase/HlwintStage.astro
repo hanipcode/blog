@@ -8,10 +8,9 @@ interface Props {
 
 const { locale } = Astro.props;
 const showcase = profileByLocale[locale].showcases.hlwint;
-const [beforeProject, afterProject] = showcase.caption.split('{project}');
 ---
 
-<figure class="showcase" data-showcase="hlwint" aria-labelledby="hlwint-caption">
+<div class="showcase-panel" data-showcase="hlwint">
   <div class="showcase-stage">
     <div class="showcase-diorama">
       <canvas class="showcase-canvas" data-scene="room" role="img" aria-label={showcase.roomLabel}></canvas>
@@ -47,29 +46,25 @@ const [beforeProject, afterProject] = showcase.caption.split('{project}');
       </div>
     </div>
   </div>
-  <figcaption id="hlwint-caption">
-    {beforeProject}<span class="showcase-project">HlwintLive</span>{afterProject}
-    <span class="showcase-meta">{showcase.meta}</span>
-  </figcaption>
   <span class="sr-only" aria-live="polite" data-showcase-status></span>
-</figure>
+</div>
 
 <script>
   import type { HlwintScene } from './hlwint-scene';
   import { drawLiveFrame } from './hlwint-live';
 
-  const figure = document.querySelector<HTMLElement>('[data-showcase="hlwint"]');
-  const roomCanvas = figure?.querySelector<HTMLCanvasElement>('[data-scene="room"]');
-  const video = figure?.querySelector<HTMLCanvasElement>('.live-video');
-  const beautyButton = figure?.querySelector<HTMLButtonElement>('.live-beauty');
-  const heartButton = figure?.querySelector<HTMLButtonElement>('.live-heart');
-  const hearts = figure?.querySelector<HTMLElement>('.live-hearts');
-  const comments = figure?.querySelector<HTMLElement>('.live-comments');
-  const status = figure?.querySelector<HTMLElement>('[data-showcase-status]');
+  const panel = document.querySelector<HTMLElement>('[data-showcase="hlwint"]');
+  const roomCanvas = panel?.querySelector<HTMLCanvasElement>('[data-scene="room"]');
+  const video = panel?.querySelector<HTMLCanvasElement>('.live-video');
+  const beautyButton = panel?.querySelector<HTMLButtonElement>('.live-beauty');
+  const heartButton = panel?.querySelector<HTMLButtonElement>('.live-heart');
+  const hearts = panel?.querySelector<HTMLElement>('.live-hearts');
+  const comments = panel?.querySelector<HTMLElement>('.live-comments');
+  const status = panel?.querySelector<HTMLElement>('[data-showcase-status]');
   const theme = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-  if (figure && roomCanvas && video && beautyButton && heartButton && hearts && comments && status) {
+  if (panel && roomCanvas && video && beautyButton && heartButton && hearts && comments && status) {
     let room: HlwintScene | undefined;
     let beauty = true;
     let visible = false;
@@ -120,20 +115,20 @@ const [beforeProject, afterProject] = showcase.caption.split('{project}');
         room = mountHlwintRoom(roomCanvas, { theme: theme(), reducedMotion: reducedMotion.matches });
       } catch {
         // No WebGL: keep the phone and caption, drop the diorama.
-        figure.setAttribute('data-unsupported-room', '');
+        panel.setAttribute('data-unsupported-room', '');
       }
-      figure.setAttribute('data-ready', '');
+      panel.setAttribute('data-ready', '');
     };
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         visible = entry.isIntersecting;
-        if (visible && !room && !figure.hasAttribute('data-ready')) void mount();
+        if (visible && !room && !panel.hasAttribute('data-ready')) void mount();
         room?.setActive(visible);
       },
       { rootMargin: '200px' },
     );
-    observer.observe(figure);
+    observer.observe(panel);
     window.addEventListener('themechange', () => room?.setTheme(theme()));
   }
 </script>

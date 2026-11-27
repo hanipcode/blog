@@ -289,11 +289,11 @@ input {
   transition: opacity 300ms ease;
 }
 
-.showcase[data-ready] .showcase-canvas {
+[data-ready] .showcase-canvas {
   opacity: 1;
 }
 
-.showcase[data-unsupported] .showcase-stage {
+[data-unsupported] .showcase-stage {
   display: none;
 }
 
@@ -385,11 +385,7 @@ input {
   outline-offset: 3px;
 }
 
-.showcase + .showcase {
-  margin-top: 5rem;
-}
-
-.showcase[data-unsupported-room] .showcase-diorama {
+[data-unsupported-room] .showcase-diorama {
   display: none;
 }
 
@@ -590,9 +586,60 @@ input {
   }
 }
 
-.showcase figcaption {
+/* Project picker: framed scene thumbnails, the picked one lifted */
+.showcase-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.showcase-tab {
+  padding: 0;
+  overflow: hidden;
+  border: 3px solid var(--paper);
+  border-radius: 0.6rem;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px var(--line-strong),
+    0 2px 4px rgb(0 0 0 / 0.12);
+  cursor: pointer;
+  opacity: 0.7;
+  transition:
+    transform 160ms ease,
+    opacity 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.showcase-tab img {
+  display: block;
+  width: 4.5rem;
+  height: 2.75rem;
+  object-fit: cover;
+}
+
+.showcase-tab:hover {
+  opacity: 1;
+  transform: translateY(-2px);
+}
+
+.showcase-tab[aria-selected="true"] {
+  opacity: 1;
+  transform: translateY(-3px) rotate(-2deg) scale(1.08);
+  box-shadow:
+    0 0 0 1px var(--ink),
+    0 6px 12px rgb(0 0 0 / 0.18);
+}
+
+.showcase-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.showcase-caption {
   max-width: 36rem;
-  margin: 1.5rem auto 0;
+  margin: 1rem auto 0;
   color: var(--muted);
   font-size: 0.875rem;
   text-align: center;
