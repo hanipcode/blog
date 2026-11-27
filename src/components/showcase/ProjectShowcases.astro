@@ -4,6 +4,7 @@ import { profileByLocale } from '../../data/profile';
 import HlwintStage from './HlwintStage.astro';
 import MidtransStage from './MidtransStage.astro';
 import ShopeePolyStage from './ShopeePolyStage.astro';
+import XenithStage from './XenithStage.astro';
 
 interface Props {
   locale: Locale;
@@ -16,6 +17,7 @@ const projects = [
   { id: 'hlwint', name: 'HlwintLive', copy: profile.showcases.hlwint, Stage: HlwintStage },
   { id: 'shopeepoly', name: 'ShopeePoly', copy: profile.showcases.shopeepoly, Stage: ShopeePolyStage },
   { id: 'midtrans', name: 'Midtrans', copy: profile.showcases.midtrans, Stage: MidtransStage },
+  { id: 'xenith', name: 'Xenith', copy: profile.showcases.xenith, Stage: XenithStage },
 ] as const;
 ---
 

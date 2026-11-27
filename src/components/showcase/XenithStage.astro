@@ -1,0 +1,109 @@
+---
+import type { Locale } from '@lib/i18n';
+import { profileByLocale } from '../../data/profile';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const showcase = profileByLocale[locale].showcases.xenith;
+// Flow direction: payers into the hub, the hub out to receivers. Indonesia does both.
+const flows = [
+  { id: 'cambodia-in', from: 'cambodia', to: 'hub', bend: -1 },
+  { id: 'vietnam-in', from: 'vietnam', to: 'hub', bend: 1 },
+  { id: 'europe-out', from: 'hub', to: 'europe', bend: -1 },
+  { id: 'indonesia-out', from: 'hub', to: 'indonesia', bend: 1 },
+  { id: 'indonesia-in', from: 'indonesia', to: 'hub', bend: 1 },
+];
+const flags = [
+  { country: 'cambodia', src: '/flags/cambodia.svg', label: showcase.countries.cambodia },
+  { country: 'vietnam', src: '/flags/vietnam.svg', label: showcase.countries.vietnam },
+  { country: 'europe', src: '/flags/eu.svg', label: showcase.countries.europe },
+  { country: 'indonesia', src: '/flags/indonesia.svg', label: showcase.countries.indonesia },
+];
+---
+
+<div class="showcase-panel" data-showcase="xenith">
+  <div class="showcase-stage">
+    <div class="showcase-diorama xenith-board">
+      <canvas class="showcase-canvas" data-scene="room" role="img" aria-label={showcase.roomLabel}></canvas>
+      <div class="xenith-overlay" aria-hidden="true">
+        <svg class="xenith-flows">
+          {flows.map(({ id, from, to, bend }) => (
+            <path data-flow={id} data-from={from} data-to={to} data-bend={bend} />
+          ))}
+        </svg>
+        {flags.map(({ country, src }) => (
+          <img class="xenith-flag" data-anchor={country} src={src} alt="" width="40" height="40" loading="lazy" decoding="async" />
+        ))}
+        <!-- Official Xenith logo, from xenithpay.com. Flags from xenithpay.com; EU flag from Wikimedia Commons. -->
+        <span class="xenith-hub" data-anchor="hub"><img src="/brand/xenith.svg" alt="" width="123" height="32" loading="lazy" decoding="async" /></span>
+      </div>
+    </div>
+  </div>
+  <p class="sr-only">{showcase.flowLabel}</p>
+</div>
+
+<script>
+  import type { ScreenAnchors, XenithScene } from './xenith-scene';
+
+  const panel = document.querySelector<HTMLElement>('[data-showcase="xenith"]');
+  const roomCanvas = panel?.querySelector<HTMLCanvasElement>('[data-scene="room"]');
+  const overlay = panel?.querySelector<HTMLElement>('.xenith-overlay');
+  const svg = panel?.querySelector<SVGSVGElement>('.xenith-flows');
+  const theme = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (panel && roomCanvas && overlay && svg) {
+    let room: XenithScene | undefined;
+
+    // Curved dashed paths between projected anchor points; flags and logo pinned to theirs.
+    const layout = () => {
+      if (!room) return;
+      const anchors: ScreenAnchors = room.anchors();
+      svg.setAttribute('viewBox', `0 0 ${roomCanvas.clientWidth} ${roomCanvas.clientHeight}`);
+      for (const path of svg.querySelectorAll<SVGPathElement>('[data-flow]')) {
+        const from = anchors[path.dataset.from as keyof ScreenAnchors];
+        const to = anchors[path.dataset.to as keyof ScreenAnchors];
+        const bend = Number(path.dataset.bend) * Math.hypot(to.x - from.x, to.y - from.y) * 0.18;
+        const mx = (from.x + to.x) / 2;
+        const my = (from.y + to.y) / 2;
+        const length = Math.hypot(to.x - from.x, to.y - from.y) || 1;
+        const cx = mx + (-(to.y - from.y) / length) * bend;
+        const cy = my + ((to.x - from.x) / length) * bend;
+        path.setAttribute('d', `M${from.x} ${from.y} Q${cx} ${cy} ${to.x} ${to.y}`);
+      }
+      for (const element of overlay.querySelectorAll<HTMLElement>('[data-anchor]')) {
+        const point = anchors[element.dataset.anchor as keyof ScreenAnchors];
+        element.style.left = `${point.x}px`;
+        element.style.top = `${point.y}px`;
+      }
+      overlay.dataset.ready = '';
+    };
+
+    const mount = async () => {
+      const { mountXenithRooms } = await import('./xenith-scene');
+      await document.fonts.load('800 64px "Inter Variable"');
+      try {
+        room = mountXenithRooms(roomCanvas, { theme: theme(), reducedMotion: reducedMotion.matches });
+      } catch {
+        panel.setAttribute('data-unsupported', '');
+        return;
+      }
+      panel.setAttribute('data-ready', '');
+      requestAnimationFrame(layout);
+      new ResizeObserver(() => requestAnimationFrame(layout)).observe(roomCanvas);
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !room && !panel.hasAttribute('data-ready')) void mount();
+        room?.setActive(entry.isIntersecting);
+      },
+      { rootMargin: '200px' },
+    );
+    observer.observe(panel);
+    window.addEventListener('themechange', () => room?.setTheme(theme()));
+  }
+</script>

@@ -27,6 +27,16 @@ export const profileByLocale = {
     },
     showcasesLabel: "Projects",
     showcases: {
+      xenith: {
+        caption:
+          "Hanif joined {project}, a cross-border payments platform, as its founding frontend engineer. He built Xenith UI, the frontend monorepo, CI/CD and Node.js BFF APIs that its three products now share.",
+        meta: "Xenith · 2024–present",
+        roomLabel:
+          "Four small cardboard dioramas on one table: people in Cambodia and Vietnam pay on their phones, someone in Europe receives the money at a café, and in Indonesia one person pays while another receives",
+        flowLabel:
+          "Money flows through Xenith: from Cambodia and Vietnam into Xenith, out to Europe and Indonesia, and from Indonesia back out.",
+        countries: { cambodia: "Cambodia", vietnam: "Vietnam", europe: "Europe", indonesia: "Indonesia" },
+      },
       midtrans: {
         caption:
           "At Gojek, Hanif worked on the {project} merchant dashboard, moving a mature Rails app to React piece by piece. Bridge components let merchants keep selling while the screens changed underneath them.",
@@ -228,6 +238,16 @@ export const profileByLocale = {
     },
     showcasesLabel: "Proyek",
     showcases: {
+      xenith: {
+        caption:
+          "Hanif bergabung dengan {project}, platform pembayaran lintas negara, sebagai engineer frontend pertamanya. Ia membangun Xenith UI, monorepo frontend, CI/CD, dan API Node.js BFF yang kini dipakai bersama oleh tiga produknya.",
+        meta: "Xenith · 2024–sekarang",
+        roomLabel:
+          "Empat diorama kardus kecil di satu meja: orang di Kamboja dan Vietnam membayar lewat ponsel, seseorang di Eropa menerima uangnya di sebuah kafe, dan di Indonesia satu orang membayar sementara yang lain menerima",
+        flowLabel:
+          "Uang mengalir lewat Xenith: dari Kamboja dan Vietnam masuk ke Xenith, keluar ke Eropa dan Indonesia, dan dari Indonesia keluar lagi.",
+        countries: { cambodia: "Kamboja", vietnam: "Vietnam", europe: "Eropa", indonesia: "Indonesia" },
+      },
       midtrans: {
         caption:
           "Di Gojek, Hanif mengerjakan dashboard merchant {project}, memindahkan aplikasi Rails yang matang ke React sedikit demi sedikit. Komponen jembatan membuat merchant tetap berjualan selagi layarnya berganti di belakang layar.",

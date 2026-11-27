@@ -260,17 +260,17 @@ function drawQrisStand(ctx: CanvasRenderingContext2D) {
   ctx.fillText("Kopi Senja", 80, 180);
 }
 
-interface Person {
+export interface Person {
   outfit: string;
   bottom: string;
-  hair: "short" | "bun" | "hijab" | "cap";
+  hair: "short" | "bun" | "hijab" | "cap" | "nonla";
   pose: "cheer" | "scan" | "barista";
   apron?: string;
   facing: 1 | -1;
 }
 
 // A standing figure in three-quarter view, drawn facing right unless mirrored.
-function drawPerson(style: Person) {
+export function drawPerson(style: Person) {
   return (ctx: CanvasRenderingContext2D) => {
     ctx.lineJoin = "round";
     if (style.facing === -1) {
@@ -403,6 +403,25 @@ function drawPerson(style: Person) {
       }
       ctx.fill();
       outline(ctx);
+      if (style.hair === "nonla") {
+        // Vietnamese conical hat
+        ctx.fillStyle = "#ecd59b";
+        ctx.beginPath();
+        ctx.moveTo(hx - 84, hy - 12);
+        ctx.quadraticCurveTo(hx, hy - 2, hx + 84, hy - 12);
+        ctx.lineTo(hx, hy - 80);
+        ctx.closePath();
+        ctx.fill();
+        outline(ctx);
+        ctx.strokeStyle = "rgba(0,0,0,0.15)";
+        ctx.lineWidth = 3;
+        for (const t of [0.35, 0.65]) {
+          ctx.beginPath();
+          ctx.moveTo(hx - 84 * t, hy - 80 + 68 * t);
+          ctx.lineTo(hx + 84 * t, hy - 80 + 68 * t);
+          ctx.stroke();
+        }
+      }
     }
     // Face, turned toward what they're doing
     ctx.strokeStyle = inkOutline;

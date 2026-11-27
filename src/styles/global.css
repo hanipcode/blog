@@ -968,6 +968,86 @@ input {
 }
 
 
+/* Xenith: four country dioramas joined by dashed flows through the logo */
+[data-showcase="xenith"] .showcase-stage {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+[data-showcase="xenith"] .showcase-diorama {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  container-type: inline-size;
+}
+
+.xenith-overlay {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+
+.xenith-overlay[data-ready] {
+  opacity: 1;
+}
+
+.xenith-flows {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.xenith-flows path {
+  fill: none;
+  stroke: var(--muted);
+  stroke-dasharray: 2 9;
+  stroke-linecap: round;
+  stroke-width: 3;
+  animation: mt-march 1.2s linear infinite;
+}
+
+/* Money coming back out of Indonesia runs a little apart in Xenith blue. */
+.xenith-flows [data-flow="indonesia-in"] {
+  stroke: #015bfe;
+}
+
+.xenith-flag,
+.xenith-hub {
+  position: absolute;
+  translate: -50% -50%;
+  filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff)
+    drop-shadow(0 6px 8px rgb(0 0 0 / 0.22));
+}
+
+/* Stickers scale with the board so they stay in proportion to the rooms. */
+.xenith-flag {
+  width: clamp(1.25rem, 4.2cqi, 2.25rem);
+  height: clamp(1.25rem, 4.2cqi, 2.25rem);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.xenith-hub {
+  padding: clamp(0.35rem, 1.2cqi, 0.7rem) clamp(0.5rem, 1.8cqi, 1rem);
+  border-radius: 0.9rem;
+  background: #fff;
+  rotate: -3deg;
+}
+
+.xenith-hub img {
+  display: block;
+  width: auto;
+  height: clamp(0.9rem, 3cqi, 1.6rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xenith-flows path {
+    animation: none;
+  }
+}
+
 .showcase-caption {
   max-width: 36rem;
   margin: 1rem auto 0;
@@ -1005,6 +1085,10 @@ input {
 
   [data-showcase] .showcase-stage {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-showcase="xenith"] .showcase-diorama {
+    aspect-ratio: 4 / 3;
   }
 
   .mt-migration {
