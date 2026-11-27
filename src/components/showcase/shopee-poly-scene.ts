@@ -22,14 +22,14 @@ interface Options {
 
 const color = {
   orange: "#ee4d2d",
-  teal: "#1f8f86",
-  tealDark: "#146a63",
-  tealTile: "#1d877c",
-  cream: "#f3f5d3",
-  creamText: "#2f9e6e",
-  salmon: "#e5615e",
-  navy: "#1e3a5c",
-  maroon: "#8e2f2e",
+  teal: "#2a8c84",
+  tealDark: "#1d6c66",
+  tealTile: "#2b857c",
+  cream: "#f2f1dc",
+  creamText: "#3d9a6e",
+  salmon: "#df6b64",
+  navy: "#26395a",
+  maroon: "#883634",
   ketupat: "#9bc23c",
   ketupatDark: "#5e8f22",
   card: "#c69a62",
@@ -199,7 +199,7 @@ function tileFace(tile: Tile) {
 
     if (tile.kind === "plus" || tile.kind === "minus") {
       ctx.fillStyle = tile.kind === "plus" ? color.creamText : "#ffffff";
-      ctx.font = font(800, 72);
+      ctx.font = font(800, 58);
       ctx.fillText(`${tile.kind === "plus" ? "+" : "-"}${tile.value}`, s / 2, s / 2 + 4);
     }
 
@@ -320,7 +320,7 @@ function cutout(width: number, height: number, draw: (ctx: CanvasRenderingContex
   bordered.width = width;
   bordered.height = height;
   const b = bordered.getContext("2d")!;
-  const border = Math.round(width * 0.035);
+  const border = Math.round(Math.min(width, height) * 0.035);
   for (let angle = 0; angle < Math.PI * 2; angle += Math.PI / 12) {
     b.drawImage(front, Math.cos(angle) * border, Math.sin(angle) * border);
   }
@@ -346,6 +346,63 @@ function cutout(width: number, height: number, draw: (ctx: CanvasRenderingContex
     return texture;
   };
   return { front: toTexture(bordered), back: toTexture(back) };
+}
+
+const skylineBuildings = [
+  [0, 150, 70], [64, 110, 56], [116, 175, 80], [190, 125, 60], [246, 200, 66], [306, 140, 90],
+  [392, 95, 54], [442, 165, 74], [512, 120, 62], [570, 185, 84], [650, 135, 58], [704, 160, 76],
+  [776, 105, 60], [832, 150, 70], [898, 120, 64], [958, 175, 66],
+] as const;
+
+function backdropFace(theme: Theme) {
+  return canvasTexture(1024, 512, (ctx) => {
+    const evening = theme === "dark";
+    const sky = ctx.createLinearGradient(0, 0, 0, 512);
+    if (evening) {
+      sky.addColorStop(0, "#1d2340");
+      sky.addColorStop(0.65, "#3e3456");
+      sky.addColorStop(1, "#9a5a4e");
+    } else {
+      sky.addColorStop(0, "#f27c56");
+      sky.addColorStop(1, "#f8b993");
+    }
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, 1024, 512);
+    if (evening) {
+      for (let i = 0; i < 70; i++) {
+        ctx.fillStyle = `rgba(255, 244, 220, ${0.3 + Math.random() * 0.5})`;
+        ctx.fillRect(Math.random() * 1024, Math.random() * 300, 2, 2);
+      }
+    }
+    paperGrain(ctx, 1024, 512, 0.07);
+  });
+}
+
+function drawSkyline(theme: Theme) {
+  return (ctx: CanvasRenderingContext2D) => {
+    const evening = theme === "dark";
+    const height = 260;
+    for (const [x, h, w] of skylineBuildings) {
+      ctx.fillStyle = evening ? "#2a2e44" : "#d9603f";
+      ctx.fillRect(x + 20, height - h, w - 6, h);
+      for (let wy = height - h + 14; wy < height - 16; wy += 22) {
+        for (let wx = x + 30; wx < x + w + 4; wx += 18) {
+          const lit = evening ? (wx * 7 + wy * 13) % 5 < 3 : (wx * 7 + wy * 13) % 5 < 1;
+          ctx.fillStyle = lit ? (evening ? "#ffcf7a" : "#ffe3cc") : evening ? "#363b55" : "#e3704f";
+          ctx.fillRect(wx, wy, 8, 11);
+        }
+      }
+    }
+  };
+}
+
+function drawCloud(ctx: CanvasRenderingContext2D) {
+  ctx.fillStyle = "#fffaf2";
+  for (const [x, y, r] of [[70, 90, 46], [125, 70, 58], [185, 92, 42], [130, 105, 40]]) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
 }
 
 function drawChoki(ctx: CanvasRenderingContext2D) {
@@ -507,15 +564,13 @@ export function mountShopeePoly(canvas: HTMLCanvasElement, options: Options): Sh
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(24, 1, 0.1, 100);
-  const cameraHome = new THREE.Vector3(0, 19, 17.5);
+  const cameraHome = new THREE.Vector3(0, 10.5, 21);
 
   const diorama = new THREE.Group();
-  const baseYaw = -0.32;
-  diorama.rotation.y = baseYaw;
   scene.add(diorama);
 
   // Lighting: a warm key from the upper left, like a desk lamp over a craft table.
@@ -554,22 +609,24 @@ export function mountShopeePoly(canvas: HTMLCanvasElement, options: Options): Sh
     return object;
   };
 
-  // Corrugated base
+  // Plinth in the page color, so the diorama sits in the page rather than on it
   const cardboardTop = cardboardSurface();
-  const baseEdge = corrugatedEdge(10);
-  const baseEdgeMaterial = new THREE.MeshStandardMaterial({ map: baseEdge, roughness: 0.95 });
-  const baseTopMaterial = new THREE.MeshStandardMaterial({ map: cardboardTop, roughness: 0.95 });
-  const baseSize = BOARD + 0.9;
-  const base = new THREE.Mesh(new RoundedBoxGeometry(baseSize, BASE_HEIGHT, baseSize, 2, 0.04), [
-    baseEdgeMaterial,
-    baseEdgeMaterial,
-    baseTopMaterial,
-    baseTopMaterial,
-    baseEdgeMaterial,
-    baseEdgeMaterial,
+  const plinthTop = new THREE.MeshStandardMaterial({ roughness: 0.95 });
+  const plinthEdge = new THREE.MeshStandardMaterial({ roughness: 0.9 });
+  const BACK_DEPTH = 1.6;
+  const baseWidth = BOARD + 2.4;
+  const baseDepth = BOARD + 1.2 + BACK_DEPTH;
+  const base = new THREE.Mesh(new RoundedBoxGeometry(baseWidth, BASE_HEIGHT, baseDepth, 2, 0.05), [
+    plinthEdge,
+    plinthEdge,
+    plinthTop,
+    plinthTop,
+    plinthEdge,
+    plinthEdge,
   ]);
-  base.position.y = BASE_HEIGHT / 2;
-  diorama.add(shadows(base));
+  base.position.set(0, BASE_HEIGHT / 2, -BACK_DEPTH / 2);
+  base.receiveShadow = true;
+  diorama.add(base);
 
   // Teal board frame, printed on thinner cardboard
   const frameEdge = corrugatedEdge(8);
@@ -648,9 +705,37 @@ export function mountShopeePoly(canvas: HTMLCanvasElement, options: Options): Sh
     return group;
   }
 
-  const logo = standee(cutout(520, 330, drawLogo), 3.4, 2.16);
-  logo.position.set(0, TILE_TOP, -0.35);
-  logo.rotation.x = -0.12;
+  // Pop-up backdrop behind the board
+  const WALL_HEIGHT = 4.6;
+  const wallZ = -BOARD / 2 - BACK_DEPTH + 0.15;
+  const wallFace = new THREE.MeshStandardMaterial({ roughness: 0.9 });
+  const wall = new THREE.Mesh(new RoundedBoxGeometry(baseWidth - 0.4, WALL_HEIGHT, 0.12, 2, 0.03), [
+    tileEdgeMaterial,
+    tileEdgeMaterial,
+    tileEdgeMaterial,
+    tileEdgeMaterial,
+    wallFace,
+    tileEdgeMaterial,
+  ]);
+  wall.position.set(0, BASE_HEIGHT + WALL_HEIGHT / 2, wallZ);
+  diorama.add(shadows(wall));
+
+  const skylineCutouts = { light: cutout(1024, 260, drawSkyline("light")), dark: cutout(1024, 260, drawSkyline("dark")) };
+  const skyline = standee(skylineCutouts.light, baseWidth - 0.8, 1.9);
+  skyline.position.set(0, BASE_HEIGHT, wallZ + 0.75);
+  diorama.add(skyline);
+  const skylineFront = (skyline.children[0] as THREE.Mesh).material as THREE.MeshStandardMaterial;
+
+  for (const [x, y, z, size] of [[-4.2, 3.9, 0.12, 1.4], [3.9, 4.2, 0.12, 1.1], [-2.2, 2.7, 0.35, 0.8]] as const) {
+    const cloud = standee(cutout(256, 160, drawCloud), size * 1.6, size);
+    cloud.children[3].visible = false;
+    cloud.position.set(x, BASE_HEIGHT + y - size / 2, wallZ + z);
+    diorama.add(cloud);
+  }
+
+  const logo = standee(cutout(520, 330, drawLogo), 3.1, 1.97);
+  logo.children[3].visible = false;
+  logo.position.set(0, BASE_HEIGHT + 2.25, wallZ + 0.2);
   diorama.add(logo);
 
   for (const [x, z, flip] of [[-1.85, 1.6, 1], [1.95, 1.4, -1]] as const) {
@@ -681,9 +766,9 @@ export function mountShopeePoly(canvas: HTMLCanvasElement, options: Options): Sh
     giftBox.add(bow);
   }
   const thrSpot = cellPosition(0, 0);
-  giftBox.position.set(thrSpot.x - 0.42, TILE_TOP, thrSpot.z + 0.42);
+  giftBox.position.set(thrSpot.x - 0.5, TILE_TOP, thrSpot.z - 0.48);
   giftBox.rotation.y = 0.35;
-  giftBox.scale.setScalar(0.72);
+  giftBox.scale.setScalar(0.62);
   diorama.add(shadows(giftBox));
 
   // Choki, the pawn
@@ -692,7 +777,7 @@ export function mountShopeePoly(canvas: HTMLCanvasElement, options: Options): Sh
   let chokiIndex = 5;
   const chokiSpot = (index: number) => {
     const { row, col } = ring[index];
-    return cellPosition(row, col).add(new THREE.Vector3(0.1, TILE_TOP, -0.45));
+    return cellPosition(row, col).add(new THREE.Vector3(0.1, TILE_TOP, -0.2));
   };
   choki.position.copy(chokiSpot(chokiIndex));
 
@@ -708,8 +793,15 @@ export function mountShopeePoly(canvas: HTMLCanvasElement, options: Options): Sh
   });
 
   // Themes
+  const backdrops = { light: backdropFace("light"), dark: backdropFace("dark") };
   function setTheme(theme: Theme) {
     const evening = theme === "dark";
+    plinthTop.color.set(evening ? "#1b1b1b" : "#f1f1f0");
+    plinthEdge.color.set(evening ? "#4d5573" : "#dcdde3");
+    wallFace.map = backdrops[theme];
+    wallFace.needsUpdate = true;
+    skylineFront.map = skylineCutouts[theme].front;
+    skylineFront.needsUpdate = true;
     hemisphere.color.set(evening ? "#c9d2ff" : "#ffffff");
     hemisphere.groundColor.set(evening ? "#5a4a3a" : "#e8d8bf");
     hemisphere.intensity = evening ? 1.1 : 1.6;
@@ -821,11 +913,9 @@ export function mountShopeePoly(canvas: HTMLCanvasElement, options: Options): Sh
     return values;
   }
 
-  // Pointer parallax and dice picking
+  // Dice picking
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
-  let targetTilt = 0;
-  let tilt = 0;
   const hitsDice = () => {
     raycaster.setFromCamera(pointer, camera);
     return raycaster.intersectObjects([...dice, choki], true).length > 0;
@@ -833,14 +923,10 @@ export function mountShopeePoly(canvas: HTMLCanvasElement, options: Options): Sh
   const onPointerMove = (event: PointerEvent) => {
     const bounds = canvas.getBoundingClientRect();
     pointer.set(((event.clientX - bounds.left) / bounds.width) * 2 - 1, -((event.clientY - bounds.top) / bounds.height) * 2 + 1);
-    if (!options.reducedMotion) targetTilt = pointer.x * 0.1;
     canvas.style.cursor = hitsDice() ? "pointer" : "";
-    requestRender();
   };
   const onPointerLeave = () => {
-    targetTilt = 0;
     canvas.style.cursor = "";
-    requestRender();
   };
   const onClick = (event: MouseEvent) => {
     onPointerMove(event as PointerEvent);
@@ -850,7 +936,7 @@ export function mountShopeePoly(canvas: HTMLCanvasElement, options: Options): Sh
   canvas.addEventListener("pointerleave", onPointerLeave);
   canvas.addEventListener("click", onClick);
 
-  // Render loop: runs while on screen; idles cheaply when nothing moves.
+  // Render loop: draws only while something animates, and only on screen.
   let frame = 0;
   let active = true;
   function requestRender() {
@@ -862,14 +948,8 @@ export function mountShopeePoly(canvas: HTMLCanvasElement, options: Options): Sh
     for (const animation of animations) {
       if (!animation(now)) animations.delete(animation);
     }
-    tilt += (targetTilt - tilt) * 0.08;
-    diorama.rotation.y = baseYaw + tilt;
-    // Standees face the camera, swaying a little like paper on a stand.
-    const facing = -diorama.rotation.y;
-    if (!rolling && !options.reducedMotion) choki.rotation.z = Math.sin(now / 600) * 0.03;
-    choki.rotation.y = facing;
     renderer.render(scene, camera);
-    if (animations.size > 0 || Math.abs(targetTilt - tilt) > 0.0005 || !options.reducedMotion) requestRender();
+    if (animations.size > 0) requestRender();
   }
 
   function resize() {
@@ -877,9 +957,9 @@ export function mountShopeePoly(canvas: HTMLCanvasElement, options: Options): Sh
     renderer.setSize(clientWidth, clientHeight, false);
     camera.aspect = clientWidth / clientHeight;
     // Pull back on narrow screens so the whole base stays in frame.
-    const distance = (camera.aspect < 1.25 ? 1.25 / Math.max(camera.aspect, 0.65) : 1) * 1.12;
+    const distance = (camera.aspect < 1.25 ? 1.25 / Math.max(camera.aspect, 0.65) : 1) * 1.16;
     camera.position.copy(cameraHome).multiplyScalar(distance);
-    camera.lookAt(0, 0.2, 0.7);
+    camera.lookAt(0, 1.75, -0.8);
     camera.updateProjectionMatrix();
     requestRender();
   }
