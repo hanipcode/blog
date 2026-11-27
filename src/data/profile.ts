@@ -67,7 +67,7 @@ export const profileByLocale = {
         roll: "Roll the dice",
         rolled: "Rolled {a} and {b}",
         roomLabel:
-          "A cardboard living room on Lebaran day: relatives trade Eid greetings, an uncle brings out ketupat, kids play a board game on the rug, mom cooks, and a phone on the kitchen counter is open to ShopeePoly",
+          "A cardboard living room on Lebaran day: relatives chat about Shopee games, an uncle brings out ketupat, kids play a board game on the rug, mom cooks, and a phone on the kitchen counter is open to ShopeePoly",
         gameLabel: "A toy ShopeePoly board with Choki the chicken, the THR box, and two dice",
       },
     },
@@ -268,7 +268,7 @@ export const profileByLocale = {
         roll: "Lempar dadu",
         rolled: "Dadu {a} dan {b}",
         roomLabel:
-          "Ruang keluarga dari kardus di hari Lebaran: kerabat saling bermaafan, paman membawa ketupat, anak-anak bermain monopoli di karpet, ibu memasak, dan ponsel di meja dapur membuka ShopeePoly",
+          "Ruang keluarga dari kardus di hari Lebaran: kerabat mengobrol soal game Shopee, paman membawa ketupat, anak-anak bermain monopoli di karpet, ibu memasak, dan ponsel di meja dapur membuka ShopeePoly",
         gameLabel: "Papan ShopeePoly mainan dengan Choki si ayam, Kotak THR, dan dua dadu",
       },
     },

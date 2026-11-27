@@ -243,7 +243,7 @@ function centerFace() {
   });
 }
 
-function drawChoki(ctx: CanvasRenderingContext2D) {
+export function drawChoki(ctx: CanvasRenderingContext2D) {
   const outline = "#3b2a22";
   ctx.lineJoin = "round";
   ctx.lineWidth = 7;

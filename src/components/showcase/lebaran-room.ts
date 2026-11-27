@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { canvasTexture, cutout, dot, font, limb, outline as stroke, paperGrain, shadows, standee } from "./diorama-kit";
-import { drawKetupat, drawLeaf, drawMiniBoard } from "./shopee-poly-board";
+import { drawChoki, drawKetupat, drawLeaf, drawMiniBoard } from "./shopee-poly-board";
 
 // A cutaway living room on Lebaran day: relatives trade Eid greetings, kids
 // play a paper board game on the rug, mom cooks opor, and a phone on the
@@ -121,24 +121,6 @@ function backWallFace() {
   return canvasTexture(WALL_PX, WALL_PY, (ctx) => {
     const x = (value: number) => ((value - INNER) / (-INNER - INNER)) * WALL_PX;
     wallBase(ctx, x(0.25));
-
-    // Selamat Hari Raya banner
-    const left = x(-4.3);
-    const right = x(-0.6);
-    const top = wallY(4.45);
-    const bottom = wallY(3.55);
-    ctx.fillStyle = palette.green;
-    ctx.beginPath();
-    ctx.roundRect(left, top, right - left, bottom - top, 10);
-    ctx.fill();
-    ctx.strokeStyle = palette.gold;
-    ctx.lineWidth = 5;
-    ctx.strokeRect(left + 8, top + 8, right - left - 16, bottom - top - 16);
-    ctx.fillStyle = "#fbf3e2";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.font = font(800, 40);
-    ctx.fillText("Selamat Hari Raya", (left + right) / 2, (top + bottom) / 2 + 2);
 
     // Framed mosque picture
     const fx = x(-2.45);
@@ -467,25 +449,124 @@ function drawFigure(ctx: CanvasRenderingContext2D, figure: Figure) {
 }
 
 // Two relatives shaking hands, with an Eid greeting in a speech bubble.
-function drawGreeting(left: Omit<Figure, "x" | "facing">, right: Omit<Figure, "x" | "facing">, words: string) {
-  return (ctx: CanvasRenderingContext2D) => {
-    drawFigure(ctx, { ...left, x: 186, facing: 1 });
-    drawFigure(ctx, { ...right, x: 378, facing: -1 });
-    dot(ctx, 282, 262, 15, palette.skin);
-    ctx.font = font(800, 24);
-    const width = ctx.measureText(words).width + 44;
-    ctx.fillStyle = "#ffffff";
+// Little Shopee games tucked into speech bubbles, as easter eggs.
+type BubbleArt = (ctx: CanvasRenderingContext2D) => void;
+
+// Shopee Tanam: a watering can showering a sprout. Drawn in a 120 x 90 box.
+const tanamArt: BubbleArt = (ctx) => {
+  ctx.fillStyle = "#c8643c";
+  ctx.beginPath();
+  ctx.moveTo(62, 62);
+  ctx.lineTo(98, 62);
+  ctx.lineTo(93, 86);
+  ctx.lineTo(67, 86);
+  ctx.closePath();
+  ctx.fill();
+  stroke(ctx);
+  ctx.strokeStyle = "#3e8e5e";
+  ctx.lineWidth = 5;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(80, 62);
+  ctx.lineTo(80, 42);
+  ctx.stroke();
+  ctx.fillStyle = "#4caf50";
+  for (const dir of [-1, 1]) {
     ctx.beginPath();
-    ctx.roundRect(282 - width / 2, 4, width, 56, 24);
-    ctx.moveTo(272, 60);
-    ctx.lineTo(282, 80);
-    ctx.lineTo(292, 60);
+    ctx.ellipse(80 + dir * 10, 40, 11, 6, dir * -0.5, 0, Math.PI * 2);
+    ctx.fill();
+    stroke(ctx);
+  }
+  // Watering can, tilted toward the sprout
+  ctx.save();
+  ctx.translate(30, 26);
+  ctx.rotate(0.35);
+  ctx.fillStyle = "#ee4d2d";
+  ctx.beginPath();
+  ctx.roundRect(-18, -12, 32, 26, 6);
+  ctx.fill();
+  stroke(ctx);
+  ctx.beginPath();
+  ctx.moveTo(14, 4);
+  ctx.lineTo(34, -6);
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = palette.outline;
+  ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = "#4fb3e8";
+  for (const [x, y] of [[60, 24], [66, 34], [56, 36], [70, 22]]) {
+    ctx.beginPath();
+    ctx.ellipse(x, y, 2.5, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+};
+
+// Choki, the ShopeePoly chicken.
+const chokiArt: BubbleArt = (ctx) => {
+  ctx.save();
+  ctx.translate(26, 4);
+  ctx.scale(0.24, 0.24);
+  drawChoki(ctx);
+  ctx.restore();
+};
+
+// A pair of dice.
+const diceArt: BubbleArt = (ctx) => {
+  const die = (x: number, y: number, angle: number, pips: [number, number][]) => {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.fillStyle = "#fbf8f1";
+    ctx.beginPath();
+    ctx.roundRect(-20, -20, 40, 40, 8);
     ctx.fill();
     stroke(ctx);
     ctx.fillStyle = palette.outline;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(words, 282, 33);
+    for (const [px, py] of pips) {
+      ctx.beginPath();
+      ctx.arc(px, py, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  };
+  die(42, 48, -0.25, [[-9, -9], [9, -9], [0, 0], [-9, 9], [9, 9]]);
+  die(80, 40, 0.3, [[-9, -9], [0, 0], [9, 9]]);
+};
+
+// A rounded speech bubble with a tail, its art centered inside. Tail tip at (cx, top + 116 * scale).
+function drawBubble(ctx: CanvasRenderingContext2D, cx: number, top: number, art: BubbleArt, scale = 1) {
+  ctx.save();
+  ctx.translate(cx, top);
+  ctx.scale(scale, scale);
+  ctx.translate(-cx, -top);
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.roundRect(cx - 74, top, 148, 98, 30);
+  ctx.moveTo(cx - 12, top + 98);
+  ctx.lineTo(cx, top + 116);
+  ctx.lineTo(cx + 12, top + 98);
+  ctx.fill();
+  stroke(ctx);
+  ctx.save();
+  ctx.translate(cx - 60, top + 4);
+  art(ctx);
+  ctx.restore();
+  ctx.restore();
+}
+
+const BUBBLE_SCALE = 1.35;
+const BUBBLE_ROOM = 130;
+
+// Two relatives shaking hands, with a speech bubble above them.
+function drawGreeting(left: Omit<Figure, "x" | "facing">, right: Omit<Figure, "x" | "facing">, art: BubbleArt) {
+  return (ctx: CanvasRenderingContext2D) => {
+    drawBubble(ctx, 282, 6, art, BUBBLE_SCALE);
+    ctx.save();
+    ctx.translate(0, BUBBLE_ROOM);
+    drawFigure(ctx, { ...left, x: 186, facing: 1 });
+    drawFigure(ctx, { ...right, x: 378, facing: -1 });
+    dot(ctx, 282, 262, 15, palette.skin);
+    ctx.restore();
   };
 }
 
@@ -911,15 +992,22 @@ export function buildRoom(): LebaranRoom {
     kid.rotation.y = facing;
     group.add(kid);
   }
+  // The kid shaking the dice is thinking about the next roll.
+  const kidBubble = standee(cutout(160, 124, (ctx) => drawBubble(ctx, 80, 4, diceArt)), 0.92, 0.71);
+  kidBubble.position.set(playX - 0.85, rugTop + kidHeight * 0.98, playZ - 0.85);
+  kidBubble.rotation.y = facing;
+  group.add(kidBubble);
 
   // Relatives filling the living room
   const adultHeight = 2.9;
-  const pairs: [number, number, Omit<Figure, "x" | "facing">, Omit<Figure, "x" | "facing">, string][] = [
-    [-1.7, INNER + 1.4, { outfit: "#7fb59a", lower: "sarong", headwear: "peci" }, { outfit: "#9c3f55", lower: "gamis", headwear: "hijab" }, "Mohon maaf lahir batin"],
-    [-3.4, -1.2, { outfit: "#e9c46a", lower: "gamis", headwear: "hijab", headwearColor: "#5f9e8f" }, { outfit: "#6c8ebf", lower: "gamis", headwear: "hijab", headwearColor: "#f2a7b8" }, "Minal aidin wal faizin"],
+  const pairs: [number, number, Omit<Figure, "x" | "facing">, Omit<Figure, "x" | "facing">, BubbleArt][] = [
+    [-1.7, INNER + 1.4, { outfit: "#7fb59a", lower: "sarong", headwear: "peci" }, { outfit: "#9c3f55", lower: "gamis", headwear: "hijab" }, tanamArt],
+    [-3.4, -1.2, { outfit: "#e9c46a", lower: "gamis", headwear: "hijab", headwearColor: "#5f9e8f" }, { outfit: "#6c8ebf", lower: "gamis", headwear: "hijab", headwearColor: "#f2a7b8" }, chokiArt],
   ];
-  for (const [x, z, left, right, words] of pairs) {
-    const pair = standee(cutout(560, 560, drawGreeting(left, right, words)), adultHeight, adultHeight);
+  // The drawing is taller than the figures by the room left for the bubble.
+  const pairHeight = adultHeight * ((560 + BUBBLE_ROOM) / 560);
+  for (const [x, z, left, right, art] of pairs) {
+    const pair = standee(cutout(560, 560 + BUBBLE_ROOM, drawGreeting(left, right, art)), adultHeight, pairHeight);
     pair.position.set(x, FLOOR_TOP, z);
     pair.rotation.y = facing;
     group.add(pair);
