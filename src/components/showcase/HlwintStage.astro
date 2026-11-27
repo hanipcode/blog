@@ -200,11 +200,36 @@ const showcase = profileByLocale[locale].showcases.hlwint;
       showComments();
     }, 2600);
 
+    // The home header lines up with this first project once, then stays put: the name
+    // over the room's back-left wall corner, the controls ending where the phone's top
+    // corner curve ends. Only re-measured on resize while this project is showing.
+    const header = document.querySelector<HTMLElement>('.site-header');
+    const phone = panel.querySelector<HTMLElement>('.showcase-phone');
+    const stacked = matchMedia('(max-width: 44rem)');
+    const anchorHeader = () =>
+      requestAnimationFrame(() => {
+        if (!header || !room || !phone) return;
+        if (stacked.matches) {
+          header.style.removeProperty('padding-left');
+          header.style.removeProperty('padding-right');
+          return;
+        }
+        const headerBox = header.getBoundingClientRect();
+        const canvasBox = roomCanvas.getBoundingClientRect();
+        const phoneBox = phone.getBoundingClientRect();
+        if (!canvasBox.width || !phoneBox.width) return;
+        const radius = parseFloat(getComputedStyle(phone).borderTopRightRadius) || 0;
+        header.style.paddingLeft = `${Math.max(0, canvasBox.left + room.cornerX() - headerBox.left)}px`;
+        header.style.paddingRight = `${Math.max(0, headerBox.right - (phoneBox.right - radius))}px`;
+      });
+
     const mount = async () => {
       const { mountHlwintRoom } = await import('./hlwint-scene');
       await document.fonts.load('800 64px "Inter Variable"');
       try {
         room = mountHlwintRoom(roomCanvas, { theme: theme(), reducedMotion: reducedMotion.matches });
+        anchorHeader();
+        new ResizeObserver(anchorHeader).observe(roomCanvas);
       } catch {
         // No WebGL: keep the phone and caption, drop the diorama.
         panel.setAttribute('data-unsupported-room', '');

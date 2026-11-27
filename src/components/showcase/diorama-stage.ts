@@ -95,11 +95,19 @@ export function createStage(canvas: HTMLCanvasElement, options: StageOptions) {
   resizeObserver.observe(canvas);
   resize();
 
+  // Where a world point lands on the canvas, in CSS pixels from its top-left.
+  function project(point: THREE.Vector3) {
+    camera.updateMatrixWorld();
+    const ndc = point.clone().project(camera);
+    return { x: ((ndc.x + 1) / 2) * canvas.clientWidth, y: ((1 - ndc.y) / 2) * canvas.clientHeight };
+  }
+
   return {
     scene,
     camera,
     animate,
     requestRender,
+    project,
     setShadow(opacity: number) {
       (ground.material as THREE.ShadowMaterial).opacity = opacity;
       requestRender();

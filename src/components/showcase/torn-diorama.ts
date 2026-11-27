@@ -83,6 +83,10 @@ function tornPiece(points: [number, number][], depth: number, face: THREE.Textur
   return shadows(mesh);
 }
 
+// Top of the corner where the left wall meets the back wall, in the shifted left half.
+export const tornCorner = () =>
+  new THREE.Vector3(-torn.HALF + torn.WALL_THICKNESS - torn.GAP / 2, torn.FLOOR_TOP + torn.WALL_HEIGHT, torn.BACK + torn.WALL_THICKNESS);
+
 export function buildTornRoom(options: TornRoomOptions) {
   const { HALF, DEPTH, GAP, FLOOR_HEIGHT, FLOOR_TOP, WALL_HEIGHT, WALL_THICKNESS, BACK } = torn;
   const tear = tearLines(options.seed);

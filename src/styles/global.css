@@ -13,6 +13,8 @@
   --consulting: #218358;
   --code: #f2f2f2;
   --measure: 40rem;
+  /* The landing gallery breaks out of the text column to this width. */
+  --showcase-width: min(100vw - 2rem, 64rem);
   --radius: 0.5rem;
   --font-ui:
     "Inter Variable", Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont,
@@ -155,6 +157,15 @@ input {
   padding-block: 4.5rem 2.5rem;
 }
 
+/* On the home page the header spans the gallery; the HlwintLive stage pads it once
+   so it lines up with that room's wall corner and the phone's top curve. */
+@media (min-width: 44.0625rem) {
+  .shell:has(.showcase) .site-header {
+    width: var(--showcase-width);
+    margin-left: calc((100% - var(--showcase-width)) / 2);
+  }
+}
+
 .site-header {
   display: flex;
   flex-wrap: wrap;
@@ -257,7 +268,6 @@ input {
 /* The project gallery is the landing hero: it fills the viewport under the header.
    Every project gets the same stage height, so the thumbnails never move. */
 .showcase {
-  --showcase-width: min(100vw - 2rem, 64rem);
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto auto;
   width: var(--showcase-width);
