@@ -257,6 +257,19 @@ input {
   font-weight: inherit;
 }
 
+/* Names and links in the intro get a soft dashed underline. */
+.intro-lead strong,
+.intro a {
+  text-decoration: underline dashed;
+  text-decoration-color: color-mix(in srgb, var(--ink) 35%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+.intro a:hover {
+  text-decoration-color: currentColor;
+}
+
 .intro a {
   color: var(--ink);
   transition: opacity 150ms ease;
