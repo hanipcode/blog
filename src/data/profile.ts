@@ -29,12 +29,12 @@ export const profileByLocale = {
       caption:
         "Hanif led the five engineers behind {project}, the Monopoly game inside Shopee that reached one million daily players. Its Lebaran board sent Choki racing to the THR box.",
       meta: "Shopee Games · 2020–2022",
-      peek: "Peek at her phone",
+      peek: "Peek at the phone",
       roll: "Roll the dice",
       leave: "Back to the living room",
       rolled: "Rolled {a} and {b}",
       roomLabel:
-        "A cardboard living room on Lebaran day: relatives trade Eid greetings, kids play a board game on the rug, mom cooks, and a young woman on the sofa holds up ShopeePoly on her phone",
+        "A cardboard living room on Lebaran day: relatives trade Eid greetings, an uncle brings out ketupat, kids play a board game on the rug, mom cooks, and a phone on the kitchen counter is open to ShopeePoly",
       gameLabel: "A toy ShopeePoly board with Choki the chicken, the THR box, and two dice",
     },
     work: {
@@ -201,7 +201,7 @@ export const profileByLocale = {
       leave: "Kembali ke ruang keluarga",
       rolled: "Dadu {a} dan {b}",
       roomLabel:
-        "Ruang keluarga dari kardus di hari Lebaran: kerabat saling bermaafan, anak-anak bermain monopoli di karpet, ibu memasak, dan seorang perempuan di sofa menunjukkan ShopeePoly di ponselnya",
+        "Ruang keluarga dari kardus di hari Lebaran: kerabat saling bermaafan, paman membawa ketupat, anak-anak bermain monopoli di karpet, ibu memasak, dan ponsel di meja dapur membuka ShopeePoly",
       gameLabel: "Papan ShopeePoly mainan dengan Choki si ayam, Kotak THR, dan dua dadu",
     },
     work: {
