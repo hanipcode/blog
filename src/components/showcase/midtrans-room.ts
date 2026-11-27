@@ -288,7 +288,7 @@ export function drawPerson(style: Person) {
       outline(ctx);
     }
     // Far arm
-    if (style.pose === "cheer") limb(ctx, [[160, 200], [196, 150], [204, 96]], style.outfit, 24);
+    if (style.pose === "cheer") limb(ctx, [[172, 198], [198, 150], [204, 96]], style.outfit, 24);
     // Body
     ctx.fillStyle = style.outfit;
     ctx.beginPath();
@@ -313,8 +313,8 @@ export function drawPerson(style: Person) {
     // Near arm and what the hand holds
     if (style.pose === "cheer") {
       dot(ctx, 206, 90, 15, skin);
-      limb(ctx, [[96, 200], [80, 262], [112, 290]], style.outfit, 24);
-      dot(ctx, 114, 290, 13, skin);
+      limb(ctx, [[88, 198], [72, 262], [76, 304]], style.outfit, 24);
+      dot(ctx, 76, 306, 13, skin);
       ctx.strokeStyle = inkOutline;
       ctx.lineWidth = 4;
       for (const [x1, y1, x2, y2] of [[226, 68, 240, 54], [232, 94, 252, 94], [196, 60, 192, 44]]) {
@@ -326,7 +326,7 @@ export function drawPerson(style: Person) {
     }
     if (style.pose === "scan") {
       // Holding a phone out toward the QR stand
-      limb(ctx, [[150, 204], [196, 230], [232, 206]], style.outfit, 24);
+      limb(ctx, [[174, 198], [204, 234], [232, 206]], style.outfit, 24);
       ctx.save();
       ctx.translate(244, 192);
       ctx.rotate(0.25);
@@ -339,12 +339,12 @@ export function drawPerson(style: Person) {
       ctx.fillRect(-9, -20, 18, 40);
       ctx.restore();
       dot(ctx, 234, 206, 12, skin);
-      limb(ctx, [[96, 204], [90, 268], [104, 300]], style.outfit, 24);
-      dot(ctx, 106, 302, 12, skin);
+      limb(ctx, [[88, 198], [72, 262], [76, 304]], style.outfit, 24);
+      dot(ctx, 76, 306, 12, skin);
     }
     if (style.pose === "barista") {
       // Handing over a cup
-      limb(ctx, [[150, 206], [196, 246], [230, 236]], style.outfit, 24);
+      limb(ctx, [[174, 198], [200, 246], [230, 236]], style.outfit, 24);
       ctx.fillStyle = "#fbf7ef";
       ctx.beginPath();
       ctx.moveTo(226, 206);
@@ -357,8 +357,8 @@ export function drawPerson(style: Person) {
       ctx.fillStyle = "#8a5a3c";
       ctx.fillRect(229, 222, 26, 12);
       dot(ctx, 232, 240, 12, skin);
-      limb(ctx, [[96, 206], [88, 268], [104, 300]], style.outfit, 24);
-      dot(ctx, 106, 302, 12, skin);
+      limb(ctx, [[88, 198], [72, 262], [76, 304]], style.outfit, 24);
+      dot(ctx, 76, 306, 12, skin);
     }
 
     // Head
