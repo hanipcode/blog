@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="Supernala square dino icon"><title>Supernala square dino icon</title><g transform="translate(-4 0)"><g stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#BC7D61" d="M194 62Q225 56 225 70Q224 84 194 88ZM196 103Q233 98 231 113Q230 127 196 131ZM194 147Q230 144 227 159Q224 172 190 175Z"/>
+    <path fill="#ECAF88" d="M72 36H166Q206 36 206 76V176Q206 216 166 216H72Q32 216 32 176V76Q32 36 72 36Z"/>
+    <path fill="#F2C6A4" d="M124 36H166Q206 36 206 76V176Q206 216 166 216H124Z"/>
+    <g fill="none" stroke="#34334F" stroke-width="8">
+      <path d="M67 117Q77 97 87 117M145 117Q155 97 165 117"/>
+      <path d="M98 157Q117 178 137 157" stroke-width="7"/>
+    </g>
+    <g fill="#DE9290" opacity=".55">
+      <ellipse cx="66" cy="143" rx="13" ry="7"/>
+      <ellipse cx="169" cy="143" rx="13" ry="7"/>
+    </g>
+  </g></g></svg>

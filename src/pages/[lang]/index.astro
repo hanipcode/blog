@@ -33,11 +33,15 @@ const reachLinks = {
   <ProjectShowcases {locale} />
 
   <section class="intro" id="profile">
-    <!-- Muted like the rest, with the names that matter in full ink. -->
+    <!-- Muted like the rest, with the names that matter in full ink. Logo marks are the
+         official ones from xenithpay.com and supernala.com. -->
     <p class="intro-lead">
-      {profile.hero.introduction.split(/(Hanif|Xenith|Supernala)/).map((part) =>
-        ['Hanif', 'Xenith', 'Supernala'].includes(part) ? <strong>{part}</strong> : part,
-      )}
+      {profile.hero.introduction.split(/(Hanif|Xenith|Supernala)/).map((part) => {
+        if (part === 'Xenith') return <strong class="intro-brand"><img src="/brand/xenith-mark.svg" alt="" width="23" height="26" />Xenith</strong>;
+        if (part === 'Supernala') return <a class="intro-brand" href="https://supernala.com" target="_blank" rel="noreferrer"><img src="/brand/supernala-mark.svg" alt="" width="26" height="26" />Supernala<span class="sr-only"> ({copy[locale].newTab})</span></a>;
+        if (part === 'Hanif') return <strong>{part}</strong>;
+        return part;
+      })}
     </p>
     <p>
       {profile.hero.availability}.{' '}

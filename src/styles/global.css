@@ -260,6 +260,19 @@ input {
   color: var(--muted);
 }
 
+/* An inline logo mark before a company name; the underline runs under the name only. */
+.intro-brand {
+  white-space: nowrap;
+}
+
+.intro-brand img {
+  display: inline-block;
+  width: auto;
+  height: 1.05em;
+  margin-right: 0.3em;
+  vertical-align: -0.15em;
+}
+
 .intro-lead strong {
   color: var(--ink);
   font-weight: inherit;
