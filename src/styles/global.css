@@ -135,7 +135,8 @@ input {
   transform: translateY(0);
 }
 
-/* Names and links across the site share one soft dashed underline. */
+/* Names and links across the site share one dashed underline: longer, evenly spaced
+   dashes drawn as a background (native dashed underlines are too short and dense). */
 .ink-mark,
 .intro-lead strong,
 .showcase-project,
@@ -143,18 +144,36 @@ input {
 .text-link,
 .prose a,
 .post-meta a {
-  text-decoration: underline dashed;
-  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.3em;
-  transition: text-decoration-color 150ms ease;
+  --dash: color-mix(in srgb, currentColor 55%, transparent);
+  padding-bottom: 0.2em;
+  background: linear-gradient(to right, var(--dash) 55%, transparent 55%) left bottom / 0.55em 2px repeat-x;
+  text-decoration: none;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: --dash 150ms ease;
 }
 
 .intro a:hover,
 .text-link:hover,
 .prose a:hover,
 .post-meta a:hover {
-  text-decoration-color: currentColor;
+  --dash: currentColor;
+}
+
+/* Logo marks sit outside the dashes: the underline is drawn on the name only. */
+.intro .intro-brand {
+  background: none;
+  padding-bottom: 0;
+}
+
+.intro-brand-name {
+  --dash: color-mix(in srgb, currentColor 55%, transparent);
+  padding-bottom: 0.2em;
+  background: linear-gradient(to right, var(--dash) 55%, transparent 55%) left bottom / 0.55em 2px repeat-x;
+}
+
+a.intro-brand:hover .intro-brand-name {
+  --dash: currentColor;
 }
 
 /* Layout */
