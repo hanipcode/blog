@@ -989,9 +989,11 @@ input {
   font-weight: 700;
 }
 
+/* Rails and the Midtrans plate rise above the trail box to line up with the top of
+   the room's walls. */
 .mt-rails {
   position: absolute;
-  top: 0;
+  top: -3.9rem;
   left: 9%;
   rotate: -7deg;
 }
@@ -1019,7 +1021,7 @@ input {
 }
 
 .mt-brand-midtrans {
-  top: 4%;
+  top: -4.1rem;
   right: 4%;
   background: #012855;
   rotate: 4deg;
