@@ -154,6 +154,7 @@ input {
 }
 
 .intro a:hover,
+.showcase-caption a:hover,
 .text-link:hover,
 .prose a:hover,
 .post-meta a:hover {
@@ -161,6 +162,12 @@ input {
 }
 
 /* Logo marks sit outside the dashes: the underline is drawn on the name only. */
+/* Plain (unlinked) brand names keep ink color in the muted paragraph. */
+.intro strong.intro-brand {
+  color: var(--ink);
+  font-weight: inherit;
+}
+
 .intro .intro-brand {
   background: none;
   padding-bottom: 0;

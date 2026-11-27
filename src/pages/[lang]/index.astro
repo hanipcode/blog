@@ -25,7 +25,12 @@ const reachLinks = {
   x: { href: identity.x, label: identity.xHandle, external: true },
   email: { href: contactUrl, label: 'email', external: false },
   github: { href: identity.github, label: 'GitHub', external: true },
-  linkedin: { href: identity.linkedin, label: 'LinkedIn', external: true },
+  few: { href: identity.linkedin, label: locale === 'en' ? 'few' : 'beberapa', external: true },
+};
+// Earlier companies, shown with their official logo marks (no link).
+const brands = {
+  gojek: { name: 'Gojek', src: '/brand/gojek-icon.svg', width: 33, height: 33 },
+  shopee: { name: 'Shopee', src: '/brand/shopee-mark.svg', width: 264, height: 270 },
 };
 ---
 
@@ -39,12 +44,16 @@ const reachLinks = {
       {profile.hero.introduction.split(/(Hanif|Xenith|Supernala)/).map((part) => {
         if (part === 'Xenith') return <strong class="intro-brand"><img src="/brand/xenith-mark.svg" alt="" width="23" height="26" /><span class="intro-brand-name">Xenith</span></strong>;
         if (part === 'Supernala') return <a class="intro-brand" href="https://supernala.com" target="_blank" rel="noreferrer"><img src="/brand/supernala-mark.svg" alt="" width="26" height="26" /><span class="intro-brand-name">Supernala</span><span class="sr-only"> ({copy[locale].newTab})</span></a>;
-        if (part === 'Hanif') return <strong>{part}</strong>;
+        if (part === 'Hanif') return <a href={identity.linkedin} target="_blank" rel="noreferrer">{part}<span class="sr-only"> ({copy[locale].newTab})</span></a>;
         return part;
       })}
     </p>
     <p>
       {profile.hero.reach.split(/(\{\w+\})/).map((part) => {
+        const brand = brands[part.slice(1, -1) as keyof typeof brands];
+        if (part.startsWith('{') && brand) {
+          return <strong class="intro-brand"><img src={brand.src} alt="" width={brand.width} height={brand.height} /><span class="intro-brand-name">{brand.name}</span></strong>;
+        }
         const link = reachLinks[part.slice(1, -1) as keyof typeof reachLinks];
         if (!part.startsWith('{') || !link) return part;
         return link.external ? (
