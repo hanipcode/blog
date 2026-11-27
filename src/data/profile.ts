@@ -27,6 +27,21 @@ export const profileByLocale = {
     },
     showcasesLabel: "Projects",
     showcases: {
+      midtrans: {
+        caption:
+          "At Gojek, Hanif worked on the {project} merchant dashboard, moving a mature Rails app to React piece by piece. Bridge components let merchants keep selling while the screens changed underneath them.",
+        meta: "Gojek / Midtrans · 2022–2023",
+        roomLabel:
+          "A torn cardboard diorama: on one side a coffee shop owner cheers at her Midtrans dashboard in the back office; on the other, a customer pays at the counter by scanning a QRIS code, and paper money flies across the tear",
+        dashboardLabel: "Midtrans merchant dashboard",
+        merchant: "Kopi Senja",
+        todaySales: "Today's sales",
+        transactionsCount: "transactions",
+        transactions: "Latest transactions",
+        settlement: "Settlement",
+        simulate: "Simulate a payment",
+        paid: "New payment: {amount} via {method}",
+      },
       hlwint: {
         caption:
           "Hanif's career started at {project}, a live-streaming app for Myanmar: bringing live video to React Native while React Native was still young, and porting the beauty filter to a native iOS module.",
@@ -218,6 +233,21 @@ export const profileByLocale = {
     },
     showcasesLabel: "Proyek",
     showcases: {
+      midtrans: {
+        caption:
+          "Di Gojek, Hanif mengerjakan dashboard merchant {project}, memindahkan aplikasi Rails yang matang ke React sedikit demi sedikit. Komponen jembatan membuat merchant tetap berjualan selagi layarnya berganti di belakang layar.",
+        meta: "Gojek / Midtrans · 2022–2023",
+        roomLabel:
+          "Diorama kardus yang robek: di satu sisi pemilik kedai kopi bersorak melihat dashboard Midtrans di ruang belakang; di sisi lain, pelanggan membayar di kasir dengan memindai QRIS, dan uang kertas beterbangan melintasi robekan",
+        dashboardLabel: "Dashboard merchant Midtrans",
+        merchant: "Kopi Senja",
+        todaySales: "Penjualan hari ini",
+        transactionsCount: "transaksi",
+        transactions: "Transaksi terbaru",
+        settlement: "Settlement",
+        simulate: "Simulasikan pembayaran",
+        paid: "Pembayaran baru: {amount} lewat {method}",
+      },
       hlwint: {
         caption:
           "Karier Hanif dimulai di {project}, aplikasi live streaming untuk Myanmar: membawa siaran video langsung ke React Native saat React Native masih sangat awal, dan memindahkan filter kecantikannya ke modul iOS native.",

@@ -1,19 +1,11 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { canvasTexture, cutout, dot, font, inkOutline, limb, outline, paperGrain, shadows, standee } from "./diorama-kit";
+import { cutout, dot, font, inkOutline, limb, outline, shadows, standee } from "./diorama-kit";
+import { arcAcrossTear, buildTornRoom, floorU, floorV, sideV, surface, torn, wallU, wallV } from "./torn-diorama";
 
 // A cardboard diorama torn in two: on the left a young woman streams live from
 // her bedroom, on the right friends at a Myanmar teashop watch her on a phone,
 // and a trail of paper hearts crosses the tear between them.
-
-const HALF = 5.8;
-const DEPTH = 8;
-const GAP = 0.5;
-const FLOOR_HEIGHT = 0.5;
-const FLOOR_TOP = FLOOR_HEIGHT;
-const WALL_HEIGHT = 4.6;
-const WALL_THICKNESS = 0.3;
-const BACK = -DEPTH / 2;
 
 export const hlwint = {
   magenta: "#e8139b",
@@ -22,42 +14,11 @@ export const hlwint = {
 };
 
 const skin = "#e2a97f";
+const { FLOOR_TOP } = torn;
+const { FLOOR_PX, FLOOR_PY, WALL_PX, WALL_PY } = surface;
 
-// Deterministic jitter so the tear is ragged but identical on every load.
-let seed = 11;
-const jitter = (amount: number) => {
-  seed = (seed * 16807) % 2147483647;
-  return ((seed / 2147483647) * 2 - 1) * amount;
-};
-
-// The tear runs front to back across the floor, then up the back wall.
-const floorTear: [number, number][] = [];
-for (let z = BACK; z <= DEPTH / 2 + 0.001; z += 0.4) floorTear.push([jitter(0.24), z]);
-const wallTear: [number, number][] = [[floorTear[0][0], 0]];
-for (let y = 0.35; y < WALL_HEIGHT; y += 0.35) wallTear.push([jitter(0.24), y]);
-wallTear.push([jitter(0.2), WALL_HEIGHT]);
-
-const FLOOR_PX = 1200;
-const FLOOR_PY = 800;
-const WALL_PX = 1200;
-const WALL_PY = 460;
-const floorU = (x: number) => ((x + HALF) / (HALF * 2)) * FLOOR_PX;
-const floorV = (z: number) => ((z - BACK) / DEPTH) * FLOOR_PY;
-const wallU = (x: number) => ((x + HALF) / (HALF * 2)) * WALL_PX;
-const wallV = (y: number) => (1 - y / WALL_HEIGHT) * WALL_PY;
-
-// The white paper core that shows along a torn edge.
-function drawTornEdge(ctx: CanvasRenderingContext2D, points: [number, number][]) {
-  ctx.strokeStyle = "#fbf7ef";
-  ctx.lineWidth = 14;
-  ctx.lineJoin = "round";
-  ctx.beginPath();
-  points.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
-  ctx.stroke();
-}
-
-function floorFace() {
-  return canvasTexture(FLOOR_PX, FLOOR_PY, (ctx) => {
+function paintFloor(ctx: CanvasRenderingContext2D) {
+  {
     // Bedroom: pale wood planks
     const tones = ["#e7c39b", "#dfb88e", "#ebc9a3"];
     for (let y = 0, r = 0; y < FLOOR_PY; y += 56, r++) {
@@ -103,9 +64,7 @@ function floorFace() {
     ctx.strokeStyle = "#fbe3ec";
     ctx.lineWidth = 10;
     ctx.stroke();
-    paperGrain(ctx, FLOOR_PX, FLOOR_PY, 0.05);
-    drawTornEdge(ctx, floorTear.map(([x, z]) => [floorU(x), floorV(z)]));
-  });
+  }
 }
 
 function drawMascot(ctx: CanvasRenderingContext2D, cx: number, cy: number, size: number) {
@@ -147,8 +106,8 @@ function drawMascot(ctx: CanvasRenderingContext2D, cx: number, cy: number, size:
   ctx.restore();
 }
 
-function backWallFace() {
-  return canvasTexture(WALL_PX, WALL_PY, (ctx) => {
+function paintBackWall(ctx: CanvasRenderingContext2D) {
+  {
     const mid = wallU(0);
     // Bedroom: pastel pink with fairy lights, posters and a LIVE sign
     ctx.fillStyle = "#f8dbe7";
@@ -263,14 +222,12 @@ function backWallFace() {
     ctx.lineWidth = 4;
     ctx.strokeStyle = inkOutline;
     ctx.stroke();
-    paperGrain(ctx, WALL_PX, WALL_PY, 0.05);
-    drawTornEdge(ctx, wallTear.map(([x, y]) => [wallU(x), wallV(y)]));
-  });
+  }
 }
 
-function sideWallFace(side: "bedroom" | "teashop") {
-  return canvasTexture(800, 460, (ctx) => {
-    const v = (y: number) => (1 - y / WALL_HEIGHT) * 460;
+function paintSideWall(side: "bedroom" | "teashop") {
+  return (ctx: CanvasRenderingContext2D) => {
+    const v = sideV;
     if (side === "bedroom") {
       ctx.fillStyle = "#f8dbe7";
       ctx.fillRect(0, 0, 800, 460);
@@ -297,8 +254,7 @@ function sideWallFace(side: "bedroom" | "teashop") {
         ctx.fillRect(236 + i * 46, v(2.7) - 44, 34, 44);
       }
     }
-    paperGrain(ctx, 800, 460, 0.05);
-  });
+  };
 }
 
 // The streamer, sitting on a pouf and waving into her phone
@@ -532,79 +488,18 @@ function drawHeart(color: string) {
   };
 }
 
-// An extruded piece of torn cardboard: printed on its face, raw paper on its edges.
-function tornPiece(points: [number, number][], depth: number, face: THREE.Texture, uvRepeat: [number, number], uvOffset: [number, number]) {
-  const shape = new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y)));
-  const geometry = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false });
-  const map = face.clone();
-  map.repeat.set(...uvRepeat);
-  map.offset.set(...uvOffset);
-  map.needsUpdate = true;
-  const mesh = new THREE.Mesh(geometry, [
-    new THREE.MeshStandardMaterial({ map, roughness: 0.85 }),
-    new THREE.MeshStandardMaterial({ color: "#f4ede2", roughness: 0.95 }),
-  ]);
-  return shadows(mesh);
-}
-
 export function buildHlwintRoom() {
-  const group = new THREE.Group();
-  const bedroom = new THREE.Group();
-  const teashop = new THREE.Group();
-  // Pulled a little apart, as if the diorama was ripped down the middle.
-  bedroom.position.x = -GAP / 2;
-  bedroom.rotation.y = 0.012;
-  teashop.position.x = GAP / 2;
-  teashop.rotation.y = -0.012;
-  group.add(bedroom, teashop);
+  const { group, left: bedroom, right: teashop } = buildTornRoom({
+    seed: 11,
+    floor: paintFloor,
+    backWall: paintBackWall,
+    leftWall: paintSideWall("bedroom"),
+    rightWall: paintSideWall("teashop"),
+  });
 
   const mat = (color: string, roughness = 0.85) => new THREE.MeshStandardMaterial({ color, roughness });
   const box = (w: number, h: number, d: number, material: THREE.Material | THREE.Material[], radius = 0.03) =>
     shadows(new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 2, radius), material));
-
-  // Floor halves. Shape y is -z so that after laying the shape flat it reads front-to-back.
-  const floorTexture = floorFace();
-  const tearShape = floorTear.map(([x, z]) => [x, -z] as [number, number]);
-  const floorUV: [[number, number], [number, number]] = [[1 / (HALF * 2), 1 / DEPTH], [0.5, 0.5]];
-  const floorPieces: [THREE.Group, [number, number][]][] = [
-    [bedroom, [[-HALF, -BACK], ...tearShape, [-HALF, BACK]]],
-    [teashop, [[HALF, -BACK], [HALF, BACK], ...[...tearShape].reverse()]],
-  ];
-  for (const [piece, points] of floorPieces) {
-    const floor = tornPiece(points, FLOOR_HEIGHT, floorTexture, floorUV[0], floorUV[1]);
-    floor.rotation.x = -Math.PI / 2;
-    floor.castShadow = false;
-    piece.add(floor);
-  }
-
-  // Back wall halves, torn along the same line
-  const wallTexture = backWallFace();
-  const wallUV: [[number, number], [number, number]] = [[1 / (HALF * 2), 1 / WALL_HEIGHT], [0.5, 0]];
-  const wallPieces: [THREE.Group, [number, number][]][] = [
-    [bedroom, [[-HALF, 0], ...wallTear, [-HALF, WALL_HEIGHT]]],
-    [teashop, [[HALF, 0], [HALF, WALL_HEIGHT], ...[...wallTear].reverse()]],
-  ];
-  for (const [piece, points] of wallPieces) {
-    const wall = tornPiece(points, WALL_THICKNESS, wallTexture, wallUV[0], wallUV[1]);
-    wall.position.set(0, FLOOR_TOP, BACK);
-    piece.add(wall);
-  }
-
-  // Side walls
-  const wallEdge = mat("#f4ede2", 0.9);
-  const leftWall = box(WALL_THICKNESS, WALL_HEIGHT, DEPTH, [
-    new THREE.MeshStandardMaterial({ map: sideWallFace("bedroom"), roughness: 0.9 }),
-    wallEdge, wallEdge, wallEdge, wallEdge, wallEdge,
-  ]);
-  leftWall.position.set(-HALF + WALL_THICKNESS / 2, FLOOR_TOP + WALL_HEIGHT / 2, 0);
-  bedroom.add(leftWall);
-  const rightWall = box(WALL_THICKNESS, WALL_HEIGHT, DEPTH, [
-    wallEdge,
-    new THREE.MeshStandardMaterial({ map: sideWallFace("teashop"), roughness: 0.9 }),
-    wallEdge, wallEdge, wallEdge, wallEdge,
-  ]);
-  rightWall.position.set(HALF - WALL_THICKNESS / 2, FLOOR_TOP + WALL_HEIGHT / 2, 0);
-  teashop.add(rightWall);
 
   // Bedroom: bed, pouf, ring light, and the phone on its tripod
   const bedX = -4.4;
@@ -707,17 +602,12 @@ export function buildHlwintRoom() {
   teashop.add(spareStool);
 
   // Hearts the viewers send, floating across the tear to her phone
-  const heartColors = ["#ff2d6f", "#ff7a3d", "#e8139b", "#ff4f8b", "#ff2d6f", "#ff7a3d"];
-  const from = new THREE.Vector3(2.8, FLOOR_TOP + 2.4, 0.6);
-  const to = new THREE.Vector3(-1.5, FLOOR_TOP + 2.25, 0.9);
-  heartColors.forEach((color, i) => {
-    const t = (i + 0.5) / heartColors.length;
-    const heart = standee(cutout(128, 128, drawHeart(color)), 0.42, 0.42);
-    heart.position.lerpVectors(from, to, t);
-    heart.position.y += Math.sin(t * Math.PI) * 1.1 - 0.21;
-    heart.rotation.z = (i % 2 ? -1 : 1) * 0.25;
-    group.add(heart);
-  });
+  arcAcrossTear(
+    group,
+    new THREE.Vector3(2.8, FLOOR_TOP + 2.4, 0.6),
+    new THREE.Vector3(-1.5, FLOOR_TOP + 2.25, 0.9),
+    ["#ff2d6f", "#ff7a3d", "#e8139b", "#ff4f8b", "#ff2d6f", "#ff7a3d"].map((color) => ({ draw: drawHeart(color), width: 0.42, height: 0.42, px: [128, 128] })),
+  );
 
   return { group };
 }

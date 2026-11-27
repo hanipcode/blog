@@ -1,0 +1,145 @@
+---
+import type { Locale } from '@lib/i18n';
+import { profileByLocale } from '../../data/profile';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const showcase = profileByLocale[locale].showcases.midtrans;
+const rupiah = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
+const opening = [
+  { method: 'QRIS', amount: 43000, time: '10:42' },
+  { method: 'GoPay', amount: 25000, time: '10:37' },
+  { method: 'Card', amount: 78000, time: '10:21' },
+  { method: 'QRIS', amount: 28000, time: '10:05' },
+];
+const openingTotal = 2450000;
+---
+
+<div class="showcase-panel" data-showcase="midtrans">
+  <div class="showcase-stage">
+    <div class="showcase-diorama">
+      <canvas class="showcase-canvas" data-scene="room" role="img" aria-label={showcase.roomLabel}></canvas>
+    </div>
+    <div class="showcase-phone">
+      <div class="phone-screen mt-screen" aria-label={showcase.dashboardLabel} role="group">
+        <header class="mt-header">
+          <span class="mt-wordmark" aria-hidden="true">midtrans</span>
+          <span class="mt-merchant">{showcase.merchant}</span>
+        </header>
+        <section class="mt-card">
+          <p class="mt-label">{showcase.todaySales}</p>
+          <p class="mt-total" data-total={openingTotal}>{rupiah.format(openingTotal)}</p>
+          <p class="mt-count"><span data-count="38">38</span> {showcase.transactionsCount}</p>
+          <div class="mt-bars" aria-hidden="true">
+            {[35, 50, 42, 68, 55, 80, 92].map((value) => <span style={`--h: ${value}%`}></span>)}
+          </div>
+        </section>
+        <p class="mt-section">{showcase.transactions}</p>
+        <ul class="mt-list">
+          {opening.map(({ method, amount, time }) => (
+            <li>
+              <span class="mt-method" data-method={method}>{method === 'Card' ? '💳' : method.slice(0, 2)}</span>
+              <span class="mt-what"><b>{method}</b><small>{time}</small></span>
+              <span class="mt-amount"><b>{rupiah.format(amount)}</b><small class="mt-status">{showcase.settlement}</small></span>
+            </li>
+          ))}
+        </ul>
+        <button class="mt-simulate" type="button">{showcase.simulate}</button>
+      </div>
+    </div>
+  </div>
+  <span class="sr-only" aria-live="polite" data-showcase-status data-paid={showcase.paid}></span>
+</div>
+
+<script>
+  import type { MidtransScene } from './midtrans-scene';
+
+  const panel = document.querySelector<HTMLElement>('[data-showcase="midtrans"]');
+  const roomCanvas = panel?.querySelector<HTMLCanvasElement>('[data-scene="room"]');
+  const list = panel?.querySelector<HTMLUListElement>('.mt-list');
+  const total = panel?.querySelector<HTMLElement>('.mt-total');
+  const count = panel?.querySelector<HTMLElement>('[data-count]');
+  const bars = [...(panel?.querySelectorAll<HTMLElement>('.mt-bars span') ?? [])];
+  const simulate = panel?.querySelector<HTMLButtonElement>('.mt-simulate');
+  const status = panel?.querySelector<HTMLElement>('[data-showcase-status]');
+  const theme = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const rupiah = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
+
+  if (panel && roomCanvas && list && total && count && simulate && status) {
+    let room: MidtransScene | undefined;
+    let sales = Number(total.dataset.total);
+    let transactions = Number(count.dataset.count);
+    let countFrame = 0;
+
+    // A customer pays: a new settled transaction lands on top and the total counts up.
+    simulate.addEventListener('click', () => {
+      const methods = ['QRIS', 'GoPay', 'Card', 'QRIS', 'VA'];
+      const prices = [15000, 22000, 25000, 28000, 38000, 43000, 50000];
+      const method = methods[Math.floor(Math.random() * methods.length)];
+      const amount = prices[Math.floor(Math.random() * prices.length)];
+      const time = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace('.', ':');
+
+      const template = list.firstElementChild as HTMLLIElement;
+      const item = template.cloneNode(true) as HTMLLIElement;
+      const badge = item.querySelector<HTMLElement>('.mt-method');
+      if (badge) {
+        badge.dataset.method = method;
+        badge.textContent = method === 'Card' ? '💳' : method.slice(0, 2);
+      }
+      item.querySelector('.mt-what b')!.textContent = method;
+      item.querySelector('.mt-what small')!.textContent = time;
+      item.querySelector('.mt-amount b')!.textContent = rupiah.format(amount);
+      item.classList.add('mt-new');
+      list.prepend(item);
+      list.lastElementChild?.remove();
+
+      const from = sales;
+      sales += amount;
+      transactions += 1;
+      count.textContent = String(transactions);
+      const last = bars[bars.length - 1];
+      if (last) last.style.setProperty('--h', `${Math.min(100, parseFloat(last.style.getPropertyValue('--h')) + 2)}%`);
+      status.textContent = (status.dataset.paid ?? '').replace('{amount}', rupiah.format(amount)).replace('{method}', method);
+
+      cancelAnimationFrame(countFrame);
+      if (reducedMotion.matches) {
+        total.textContent = rupiah.format(sales);
+        return;
+      }
+      const start = performance.now();
+      const step = (now: number) => {
+        const t = Math.min(1, (now - start) / 600);
+        const eased = 1 - (1 - t) ** 3;
+        total.textContent = rupiah.format(Math.round(from + (sales - from) * eased));
+        if (t < 1) countFrame = requestAnimationFrame(step);
+      };
+      countFrame = requestAnimationFrame(step);
+    });
+
+    const mount = async () => {
+      const { mountMidtransRoom } = await import('./midtrans-scene');
+      await document.fonts.load('800 64px "Inter Variable"');
+      try {
+        room = mountMidtransRoom(roomCanvas, { theme: theme(), reducedMotion: reducedMotion.matches });
+      } catch {
+        // No WebGL: keep the phone and caption, drop the diorama.
+        panel.setAttribute('data-unsupported-room', '');
+      }
+      panel.setAttribute('data-ready', '');
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !room && !panel.hasAttribute('data-ready')) void mount();
+        room?.setActive(entry.isIntersecting);
+      },
+      { rootMargin: '200px' },
+    );
+    observer.observe(panel);
+    window.addEventListener('themechange', () => room?.setTheme(theme()));
+  }
+</script>
