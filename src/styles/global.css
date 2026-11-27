@@ -1156,6 +1156,42 @@ input {
 }
 
 /* Stickers scale with the board so they stay in proportion to the rooms. */
+/* Country landmark stickers beside each room, in the Rails/React sticker style */
+.xenith-landmark {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  width: clamp(4.5rem, 14cqi, 8.5rem);
+  margin: 0;
+  translate: -50% -50%;
+  filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff)
+    drop-shadow(0 6px 8px rgb(0 0 0 / 0.22));
+}
+
+.xenith-landmark svg {
+  width: 100%;
+  height: auto;
+}
+
+.xenith-landmark[data-landmark="cambodia"] { rotate: -6deg; }
+.xenith-landmark[data-landmark="vietnam"] { rotate: 5deg; }
+.xenith-landmark[data-landmark="europe"] { rotate: 6deg; }
+.xenith-landmark[data-landmark="indonesia"] { rotate: -5deg; }
+
+/* On narrow boards there's no room beside the rooms: tuck the landmarks into the
+   free space above and below them instead. */
+@container (max-width: 34rem) {
+  .xenith-landmark {
+    width: 22cqi;
+  }
+
+  .xenith-landmark[data-landmark="cambodia"] { left: 20% !important; top: 18% !important; }
+  .xenith-landmark[data-landmark="europe"] { left: 80% !important; top: 18% !important; }
+  .xenith-landmark[data-landmark="vietnam"] { left: 20% !important; top: 84% !important; }
+  .xenith-landmark[data-landmark="indonesia"] { left: 80% !important; top: 84% !important; }
+}
+
 .xenith-flag {
   width: clamp(1.25rem, 4.2cqi, 2.25rem);
   height: clamp(1.25rem, 4.2cqi, 2.25rem);

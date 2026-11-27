@@ -300,7 +300,9 @@ export function buildXenithRooms() {
 
 // Points the overlay attaches to: each back wall's top corner nearest the center
 // (where the flag sticks), and the center of the table (where the logo sits).
-export function overlayAnchors(): Record<Country | "hub", THREE.Vector3> {
+export type Landmark = `${Country}-landmark`;
+
+export function overlayAnchors(): Record<Country | "hub" | Landmark, THREE.Vector3> {
   const corner = (v: THREE.Vector3) =>
     v.clone().add(new THREE.Vector3(Math.sign(-v.x) * (W / 2 - 0.35), SLAB + WALL_H - 0.1, -D / 2 + WALL_T));
   return {
@@ -309,6 +311,15 @@ export function overlayAnchors(): Record<Country | "hub", THREE.Vector3> {
     europe: corner(roomPositions.europe),
     indonesia: corner(roomPositions.indonesia),
     hub: new THREE.Vector3(0, SLAB + 0.6, -0.2),
+    // Beside each room's outer wall, at mid height: where its landmark sticker sits.
+    ...(Object.fromEntries(
+      (Object.keys(roomPositions) as Country[]).map((country) => {
+        const v = roomPositions[country];
+        // Monas sits a little closer in than the others.
+        const gap = country === "indonesia" ? 1.05 : 1.6;
+        return [`${country}-landmark`, v.clone().add(new THREE.Vector3(Math.sign(v.x) * (W / 2 + gap), SLAB + WALL_H * 0.5, 0))];
+      }),
+    ) as Record<Landmark, THREE.Vector3>),
   };
 }
 

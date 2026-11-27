@@ -15,6 +15,8 @@ const flows = [
   { id: 'europe-out', from: 'hub', to: 'europe', bend: -1 },
   { id: 'indonesia', from: 'hub', to: 'indonesia', bend: 1 },
 ];
+// Landmark stickers beside each room (illustrations drawn for this site).
+const landmarks = ['cambodia', 'vietnam', 'europe', 'indonesia'].map((country) => ({ country }));
 const flags = [
   { country: 'cambodia', src: '/flags/cambodia.svg', label: showcase.countries.cambodia },
   { country: 'vietnam', src: '/flags/vietnam.svg', label: showcase.countries.vietnam },
@@ -35,6 +37,60 @@ const flags = [
         </svg>
         {flags.map(({ country, src }) => (
           <img class="xenith-flag" data-anchor={country} src={src} alt="" width="40" height="40" loading="lazy" decoding="async" />
+        ))}
+        {landmarks.map(({ country }) => (
+          <figure class="xenith-landmark" data-anchor={`${country}-landmark`} data-landmark={country}>
+            {country === 'cambodia' && (
+              <svg viewBox="0 0 120 100">
+                <path d="M8 86 H112 V92 H8 Z" fill="#a8743f" />
+                <path d="M14 86 V70 H106 V86 Z" fill="#c9905a" />
+                <g fill="#b97a45">
+                  <path d="M22 70 L26 50 L30 44 L34 50 L38 70 Z" />
+                  <path d="M82 70 L86 50 L90 44 L94 50 L98 70 Z" />
+                  <path d="M38 70 L43 42 L48 34 L53 42 L58 70 Z" />
+                  <path d="M62 70 L67 42 L72 34 L77 42 L82 70 Z" />
+                </g>
+                <path d="M48 70 L53 32 L60 14 L67 32 L72 70 Z" fill="#d49a5f" />
+                <g fill="none" stroke="#8a5a32" stroke-width="2">
+                  <path d="M51 46 H69 M50 56 H70 M45 52 H51 M69 52 H75" />
+                  <path d="M54 70 V62 Q60 56 66 62 V70" />
+                </g>
+              </svg>
+            )}
+            {country === 'vietnam' && (
+              <svg viewBox="0 0 120 100">
+                <path d="M6 82 Q30 76 60 82 T114 82 V92 H6 Z" fill="#4fb3c8" />
+                <path d="M10 82 C12 50 22 30 30 34 C38 38 36 60 40 82 Z" fill="#3e8e5e" />
+                <path d="M44 82 C46 40 58 18 66 22 C76 26 72 58 74 82 Z" fill="#2f7a4f" />
+                <path d="M78 82 C80 58 90 46 96 50 C104 54 102 70 104 82 Z" fill="#3e8e5e" />
+                <path d="M30 80 H62 L58 88 H34 Z" fill="#8a5a3c" />
+                <path d="M44 80 V54 M52 80 V58" stroke="#5b3a24" stroke-width="2" />
+                <path d="M45 54 Q56 60 45 76 Z M53 58 Q62 64 53 77 Z" fill="#e5484d" />
+                <path d="M14 88 Q30 85 46 88 M66 90 Q82 87 98 90" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            )}
+            {country === 'europe' && (
+              <svg viewBox="0 0 120 100">
+                <path d="M60 6 V14" stroke="#5b4a3a" stroke-width="3" stroke-linecap="round" />
+                <path d="M57 14 H63 L66 38 L72 62 L84 92 H72 Q60 70 48 92 H36 L48 62 L54 38 Z" fill="#7a6248" />
+                <path d="M52 38 H68 M46 62 H74" stroke="#5b4a3a" stroke-width="4" stroke-linecap="round" />
+                <g stroke="#a88c6a" stroke-width="1.5">
+                  <path d="M56 20 L64 30 M64 20 L56 30 M55 44 L65 56 M65 44 L55 56 M50 68 L58 78 M70 68 L62 78" />
+                </g>
+              </svg>
+            )}
+            {country === 'indonesia' && (
+              <svg viewBox="0 0 120 100">
+                <path d="M54 22 Q60 4 66 22 Q62 16 60 26 Q58 16 54 22 Z" fill="#f5b72a" />
+                <path d="M53 22 H67 L65 28 H55 Z" fill="#e3a52a" />
+                <path d="M55 28 H65 L64 70 H56 Z" fill="#f3efe6" />
+                <path d="M57 28 V70" stroke="#d8d2c6" stroke-width="2" />
+                <path d="M36 70 H84 L78 80 H42 Z" fill="#e9e4da" />
+                <path d="M24 80 H96 V90 H24 Z" fill="#cfc8bb" />
+                <path d="M40 74 H80" stroke="#c4bdb0" stroke-width="2" />
+              </svg>
+            )}
+          </figure>
         ))}
         <!-- Official Xenith logo, from xenithpay.com. Flags from xenithpay.com; EU flag from Wikimedia Commons. -->
         <span class="xenith-hub" data-anchor="hub"><img src="/brand/xenith.svg" alt="" width="123" height="32" loading="lazy" decoding="async" /></span>

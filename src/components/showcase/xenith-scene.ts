@@ -1,13 +1,13 @@
 import * as THREE from "three";
 import type { Theme } from "./diorama-kit";
 import { createStage } from "./diorama-stage";
-import { buildXenithRooms, overlayAnchors, type Country } from "./xenith-room";
+import { buildXenithRooms, overlayAnchors, type Country, type Landmark } from "./xenith-room";
 
 // The Xenith diorama: four country scenes on one table. The flow lines, flags
 // and Xenith logo live in an HTML overlay, so the scene reports where its
 // anchor points land on screen.
 
-export type AnchorName = Country | "hub";
+export type AnchorName = Country | "hub" | Landmark;
 export type ScreenAnchors = Record<AnchorName, { x: number; y: number }>;
 
 export interface XenithScene {
