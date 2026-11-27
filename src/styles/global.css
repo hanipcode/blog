@@ -252,8 +252,9 @@ input {
   color: var(--muted);
 }
 
-.intro-lead {
+.intro-lead strong {
   color: var(--ink);
+  font-weight: inherit;
 }
 
 .intro a {

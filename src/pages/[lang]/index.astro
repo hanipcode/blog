@@ -33,7 +33,12 @@ const reachLinks = {
   <ProjectShowcases {locale} />
 
   <section class="intro" id="profile">
-    <p class="intro-lead">{profile.hero.introduction}</p>
+    <!-- Muted like the rest, with the names that matter in full ink. -->
+    <p class="intro-lead">
+      {profile.hero.introduction.split(/(Hanif|Xenith|Supernala)/).map((part) =>
+        ['Hanif', 'Xenith', 'Supernala'].includes(part) ? <strong>{part}</strong> : part,
+      )}
+    </p>
     <p>
       {profile.hero.availability}.{' '}
       {profile.hero.reach.split(/(\{\w+\})/).map((part) => {
