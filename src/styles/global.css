@@ -545,7 +545,7 @@ input {
   background: linear-gradient(135deg, #e8139b, #ff7a3d);
 }
 
-.live-beauty[aria-pressed="true"] {
+.live-filter[aria-pressed="true"] {
   background: rgb(255 255 255 / 0.92);
 }
 

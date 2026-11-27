@@ -1,11 +1,10 @@
 import { inkOutline } from "./diorama-kit";
 
 // The streamer as her viewers see her in HlwintLive: front-camera framing in
-// her bedroom. The beauty filter brightens and smooths her skin, enlarges her
-// eyes, and adds a little sparkle, like the filter Hanif ported to native iOS.
+// her bedroom. The face filter floats a little top hat above her head, the
+// kind of camera effect Hanif ported to a native iOS module.
 
-const rawSkin = "#d99a6c";
-const filteredSkin = "#f6cfb3";
+const skinTone = "#f6cfb3";
 
 function ellipse(ctx: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number, fill: string) {
   ctx.fillStyle = fill;
@@ -25,14 +24,65 @@ function sparkle(ctx: CanvasRenderingContext2D, x: number, y: number, size: numb
   ctx.fill();
 }
 
-export function drawLiveFrame(ctx: CanvasRenderingContext2D, width: number, height: number, beauty: boolean) {
+// A top hat that tracks her head, bobbing and tilting with `time` (seconds).
+function drawHat(ctx: CanvasRenderingContext2D, time: number) {
+  ctx.save();
+  ctx.translate(150, 196 + Math.sin(time * 2.4) * 7);
+  ctx.rotate(-0.12 + Math.sin(time * 1.7) * 0.06);
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = inkOutline;
+  ctx.lineJoin = "round";
+  ellipse(ctx, 0, 62, 70, 9, "rgba(60, 20, 40, 0.18)");
+  ctx.fillStyle = "#2b2233";
+  ctx.beginPath();
+  ctx.roundRect(-62, 18, 124, 22, 11);
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-40, 22);
+  ctx.lineTo(-34, -56);
+  ctx.quadraticCurveTo(0, -64, 34, -56);
+  ctx.lineTo(40, 22);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#ff2d6f";
+  ctx.beginPath();
+  ctx.moveTo(-39, 4);
+  ctx.lineTo(39, 4);
+  ctx.lineTo(40, 20);
+  ctx.lineTo(-40, 20);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  // A little bow on the band
+  ctx.fillStyle = "#ffd36e";
+  ctx.beginPath();
+  ctx.moveTo(14, 12);
+  ctx.lineTo(32, 0);
+  ctx.lineTo(32, 24);
+  ctx.closePath();
+  ctx.moveTo(14, 12);
+  ctx.lineTo(-4, 0);
+  ctx.lineTo(-4, 24);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+  // Twinkles orbiting the hat
+  for (let i = 0; i < 3; i++) {
+    const angle = time * 1.4 + (i * Math.PI * 2) / 3;
+    sparkle(ctx, 150 + Math.cos(angle) * 92, 190 + Math.sin(angle) * 26, 7 + Math.sin(time * 3 + i) * 2);
+  }
+}
+
+export function drawLiveFrame(ctx: CanvasRenderingContext2D, width: number, height: number, hat: boolean, time = 0) {
   ctx.save();
   ctx.clearRect(0, 0, width, height);
   // Work in a 300 x 600 design space, scaled to fit.
   const scale = Math.max(width / 300, height / 600);
   ctx.translate((width - 300 * scale) / 2, (height - 600 * scale) / 2);
   ctx.scale(scale, scale);
-  if (beauty) ctx.filter = "brightness(1.06) saturate(1.12)";
 
   // Bedroom behind her: pink wall and blurry fairy lights
   const wall = ctx.createLinearGradient(0, 0, 0, 600);
@@ -44,7 +94,7 @@ export function drawLiveFrame(ctx: CanvasRenderingContext2D, width: number, heig
     ellipse(ctx, x, y, r, r, "rgba(255, 226, 150, 0.55)");
   }
 
-  const skin = beauty ? filteredSkin : rawSkin;
+  const skin = skinTone;
   ctx.lineWidth = 6;
   ctx.strokeStyle = inkOutline;
   ctx.lineJoin = "round";
@@ -75,14 +125,10 @@ export function drawLiveFrame(ctx: CanvasRenderingContext2D, width: number, heig
   // Face, softened by a radial glow when the filter is on
   ctx.beginPath();
   ctx.ellipse(150, 330, 92, 104, 0, 0, Math.PI * 2);
-  if (beauty) {
-    const glow = ctx.createRadialGradient(140, 300, 20, 150, 330, 110);
-    glow.addColorStop(0, "#fde4d2");
-    glow.addColorStop(1, filteredSkin);
-    ctx.fillStyle = glow;
-  } else {
-    ctx.fillStyle = skin;
-  }
+  const glow = ctx.createRadialGradient(140, 300, 20, 150, 330, 110);
+  glow.addColorStop(0, "#fde4d2");
+  glow.addColorStop(1, skinTone);
+  ctx.fillStyle = glow;
   ctx.fill();
   ctx.stroke();
   // Bangs
@@ -96,29 +142,13 @@ export function drawLiveFrame(ctx: CanvasRenderingContext2D, width: number, heig
   ctx.fill();
   ctx.stroke();
 
-  // Eyes: bigger and sparklier with the filter
-  const eyeR = beauty ? 15 : 10;
   for (const x of [114, 186]) {
-    ellipse(ctx, x, 340, eyeR, eyeR * 1.2, inkOutline);
-    if (beauty) {
-      ellipse(ctx, x - 5, 333, 5, 5, "#ffffff");
-      ellipse(ctx, x + 5, 347, 2.5, 2.5, "#ffffff");
-    }
+    ellipse(ctx, x, 340, 15, 18, inkOutline);
+    ellipse(ctx, x - 5, 333, 5, 5, "#ffffff");
+    ellipse(ctx, x + 5, 347, 2.5, 2.5, "#ffffff");
   }
-  if (!beauty) {
-    // Tired under-eyes and uneven skin that the filter smooths away
-    ctx.strokeStyle = "rgba(120, 70, 50, 0.35)";
-    ctx.lineWidth = 4;
-    for (const x of [114, 186]) {
-      ctx.beginPath();
-      ctx.arc(x, 352, 13, 0.15 * Math.PI, 0.85 * Math.PI);
-      ctx.stroke();
-    }
-    for (const [x, y] of [[96, 382], [204, 376], [180, 300]]) ellipse(ctx, x, y, 3, 3, "rgba(150, 80, 60, 0.4)");
-  }
-  // Blush
-  ellipse(ctx, 92, 378, beauty ? 22 : 14, beauty ? 12 : 8, beauty ? "rgba(255, 130, 150, 0.55)" : "rgba(220, 120, 110, 0.35)");
-  ellipse(ctx, 208, 378, beauty ? 22 : 14, beauty ? 12 : 8, beauty ? "rgba(255, 130, 150, 0.55)" : "rgba(220, 120, 110, 0.35)");
+  ellipse(ctx, 92, 378, 22, 12, "rgba(255, 130, 150, 0.55)");
+  ellipse(ctx, 208, 378, 22, 12, "rgba(255, 130, 150, 0.55)");
   // Smile
   ctx.strokeStyle = inkOutline;
   ctx.lineWidth = 6;
@@ -136,9 +166,6 @@ export function drawLiveFrame(ctx: CanvasRenderingContext2D, width: number, heig
   ctx.fill();
   ctx.stroke();
 
-  ctx.filter = "none";
-  if (beauty) {
-    for (const [x, y, s] of [[44, 250, 12], [262, 226, 9], [236, 300, 7], [60, 420, 8], [150, 196, 6]]) sparkle(ctx, x, y, s);
-  }
+  if (hat) drawHat(ctx, time);
   ctx.restore();
 }

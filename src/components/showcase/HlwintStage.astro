@@ -33,13 +33,13 @@ const showcase = profileByLocale[locale].showcases.hlwint;
         <div class="live-bar">
           <span class="live-say" aria-hidden="true">{showcase.say}</span>
           <button
-            class="live-action live-beauty"
+            class="live-action live-filter"
             type="button"
-            aria-pressed="true"
-            aria-label={showcase.beauty}
-            title={showcase.beauty}
-            data-on={showcase.beautyOn}
-            data-off={showcase.beautyOff}
+            aria-pressed="false"
+            aria-label={showcase.filter}
+            title={showcase.filter}
+            data-on={showcase.filterOn}
+            data-off={showcase.filterOff}
           >✨</button>
           <button class="live-action live-heart" type="button" aria-label={showcase.heart} title={showcase.heart}>♥</button>
         </div>
@@ -56,7 +56,7 @@ const showcase = profileByLocale[locale].showcases.hlwint;
   const panel = document.querySelector<HTMLElement>('[data-showcase="hlwint"]');
   const roomCanvas = panel?.querySelector<HTMLCanvasElement>('[data-scene="room"]');
   const video = panel?.querySelector<HTMLCanvasElement>('.live-video');
-  const beautyButton = panel?.querySelector<HTMLButtonElement>('.live-beauty');
+  const filterButton = panel?.querySelector<HTMLButtonElement>('.live-filter');
   const heartButton = panel?.querySelector<HTMLButtonElement>('.live-heart');
   const hearts = panel?.querySelector<HTMLElement>('.live-hearts');
   const comments = panel?.querySelector<HTMLElement>('.live-comments');
@@ -64,9 +64,10 @@ const showcase = profileByLocale[locale].showcases.hlwint;
   const theme = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-  if (panel && roomCanvas && video && beautyButton && heartButton && hearts && comments && status) {
+  if (panel && roomCanvas && video && filterButton && heartButton && hearts && comments && status) {
     let room: HlwintScene | undefined;
-    let beauty = true;
+    let hat = false;
+    let hatFrame = 0;
     let visible = false;
 
     // The phone's live video is a plain 2D canvas, redrawn at its pixel size.
@@ -75,15 +76,25 @@ const showcase = profileByLocale[locale].showcases.hlwint;
       video.width = Math.round(video.clientWidth * ratio);
       video.height = Math.round(video.clientHeight * ratio);
       const ctx = video.getContext('2d');
-      if (ctx) drawLiveFrame(ctx, video.width, video.height, beauty);
+      if (ctx) drawLiveFrame(ctx, video.width, video.height, hat, performance.now() / 1000);
     };
     new ResizeObserver(drawVideo).observe(video);
 
-    beautyButton.addEventListener('click', () => {
-      beauty = !beauty;
-      beautyButton.setAttribute('aria-pressed', String(beauty));
-      status.textContent = (beauty ? beautyButton.dataset.on : beautyButton.dataset.off) ?? '';
+    // The hat bobs while the filter is on and the stream is on screen.
+    const animateHat = () => {
+      cancelAnimationFrame(hatFrame);
+      if (!hat || !visible || reducedMotion.matches) return;
+      const ctx = video.getContext('2d');
+      if (ctx) drawLiveFrame(ctx, video.width, video.height, true, performance.now() / 1000);
+      hatFrame = requestAnimationFrame(animateHat);
+    };
+
+    filterButton.addEventListener('click', () => {
+      hat = !hat;
+      filterButton.setAttribute('aria-pressed', String(hat));
+      status.textContent = (hat ? filterButton.dataset.on : filterButton.dataset.off) ?? '';
       drawVideo();
+      animateHat();
     });
 
     heartButton.addEventListener('click', () => {
@@ -123,6 +134,7 @@ const showcase = profileByLocale[locale].showcases.hlwint;
     const observer = new IntersectionObserver(
       ([entry]) => {
         visible = entry.isIntersecting;
+        animateHat();
         if (visible && !room && !panel.hasAttribute('data-ready')) void mount();
         room?.setActive(visible);
       },
