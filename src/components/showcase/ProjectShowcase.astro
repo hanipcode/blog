@@ -11,50 +11,81 @@ const showcase = profileByLocale[locale].showcase;
 const [beforeProject, afterProject] = showcase.caption.split('{project}');
 ---
 
-<figure class="showcase" aria-labelledby="showcase-caption">
+<figure class="showcase" data-mode="room" aria-labelledby="showcase-caption">
   <div class="showcase-stage">
-    <canvas class="showcase-canvas" role="img" aria-label={showcase.canvasLabel}></canvas>
+    <canvas
+      class="showcase-canvas"
+      role="img"
+      aria-label={showcase.roomLabel}
+      data-room-label={showcase.roomLabel}
+      data-game-label={showcase.gameLabel}
+    ></canvas>
   </div>
   <figcaption id="showcase-caption">
     {beforeProject}<span class="showcase-project">ShopeePoly</span>{afterProject}
     <span class="showcase-meta">{showcase.meta}</span>
-    <button class="showcase-roll" type="button" data-rolled={showcase.rolled} hidden>{showcase.roll}</button>
-    <span class="sr-only" aria-live="polite" data-showcase-status></span>
+    <button class="showcase-action" type="button" data-action="peek" hidden>{showcase.peek}</button>
+    <button class="showcase-action" type="button" data-action="roll" hidden>{showcase.roll}</button>
+    <button class="showcase-action" type="button" data-action="leave" hidden>{showcase.leave}</button>
+    <span class="sr-only" aria-live="polite" data-showcase-status data-rolled={showcase.rolled}></span>
   </figcaption>
 </figure>
 
 <script>
-  import type { ShopeePolyScene } from './shopee-poly-scene';
+  import type { ShopeePolyScene, ShowcaseMode } from './shopee-poly-scene';
 
-  const canvas = document.querySelector<HTMLCanvasElement>('.showcase-canvas');
-  const rollButton = document.querySelector<HTMLButtonElement>('.showcase-roll');
-  const status = document.querySelector<HTMLElement>('[data-showcase-status]');
+  const figure = document.querySelector<HTMLElement>('.showcase');
+  const canvas = figure?.querySelector<HTMLCanvasElement>('.showcase-canvas');
+  const status = figure?.querySelector<HTMLElement>('[data-showcase-status]');
+  const button = (action: string) => figure?.querySelector<HTMLButtonElement>(`[data-action="${action}"]`);
+  const peekButton = button('peek');
+  const rollButton = button('roll');
+  const leaveButton = button('leave');
   const theme = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-  if (canvas && rollButton && status) {
+  if (figure && canvas && status && peekButton && rollButton && leaveButton) {
     let scene: ShopeePolyScene | undefined;
 
+    const showMode = (mode: ShowcaseMode, moveFocus: boolean) => {
+      figure.dataset.mode = mode;
+      peekButton.hidden = mode !== 'room';
+      rollButton.hidden = mode !== 'game';
+      leaveButton.hidden = mode !== 'game';
+      canvas.setAttribute('aria-label', (mode === 'room' ? canvas.dataset.roomLabel : canvas.dataset.gameLabel) ?? '');
+      if (moveFocus) (mode === 'room' ? peekButton : rollButton).focus();
+    };
+
     const announce = (values: [number, number]) => {
-      status.textContent = (rollButton.dataset.rolled ?? '')
+      status.textContent = (status.dataset.rolled ?? '')
         .replace('{a}', String(values[0]))
         .replace('{b}', String(values[1]));
     };
 
+    // Focus follows the mode only when a caption button started the switch.
+    let switchingFromButton = false;
+
     const mount = async () => {
       const { mountShopeePoly } = await import('./shopee-poly-scene');
       await document.fonts.load('800 64px "Inter Variable"');
-      const figure = canvas.closest('.showcase');
       try {
-        scene = mountShopeePoly(canvas, { theme: theme(), reducedMotion: reducedMotion.matches, onRolled: announce });
+        scene = mountShopeePoly(canvas, {
+          theme: theme(),
+          reducedMotion: reducedMotion.matches,
+          onRolled: announce,
+          onModeChange: (mode) => {
+            showMode(mode, switchingFromButton);
+            switchingFromButton = false;
+          },
+        });
       } catch {
         // No WebGL: keep the caption and drop the empty stage.
-        figure?.setAttribute('data-unsupported', '');
+        figure.setAttribute('data-unsupported', '');
         observer.disconnect();
         return;
       }
-      figure?.setAttribute('data-ready', '');
-      rollButton.hidden = false;
+      figure.setAttribute('data-ready', '');
+      showMode('room', false);
     };
 
     const observer = new IntersectionObserver(
@@ -66,7 +97,20 @@ const [beforeProject, afterProject] = showcase.caption.split('{project}');
     );
     observer.observe(canvas);
 
+    peekButton.addEventListener('click', () => {
+      switchingFromButton = true;
+      void scene?.peek();
+    });
+    leaveButton.addEventListener('click', () => {
+      switchingFromButton = true;
+      void scene?.leave();
+    });
     rollButton.addEventListener('click', () => void scene?.roll());
+    figure.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || figure.dataset.mode !== 'game') return;
+      switchingFromButton = true;
+      void scene?.leave();
+    });
     window.addEventListener('themechange', () => scene?.setTheme(theme()));
   }
 </script>

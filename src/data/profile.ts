@@ -27,11 +27,15 @@ export const profileByLocale = {
     },
     showcase: {
       caption:
-        "Hanif led the five engineers behind {project}, the Monopoly game inside Shopee that reached one million daily players.",
+        "Hanif led the five engineers behind {project}, the Monopoly game inside Shopee that reached one million daily players. Its Lebaran board sent Choki racing to the THR box.",
       meta: "Shopee Games · 2020–2022",
+      peek: "Peek at their game",
       roll: "Roll the dice",
+      leave: "Back to the living room",
       rolled: "Rolled {a} and {b}",
-      canvasLabel: "A toy ShopeePoly board with houses, a pawn, and two dice",
+      roomLabel:
+        "A cardboard living room at Lebaran: two kids on a sofa play ShopeePoly on a tablet while their mother cooks in the kitchen",
+      gameLabel: "A toy ShopeePoly board with Choki the chicken, the THR box, and two dice",
     },
     work: {
       eyebrow: "Selected work",
@@ -190,11 +194,15 @@ export const profileByLocale = {
     },
     showcase: {
       caption:
-        "Hanif memimpin lima engineer di balik {project}, game Monopoli di dalam Shopee yang mencapai satu juta pemain harian.",
+        "Hanif memimpin lima engineer di balik {project}, game Monopoli di dalam Shopee yang mencapai satu juta pemain harian. Papan Lebarannya mengajak Choki berlomba ke Kotak THR.",
       meta: "Shopee Games · 2020–2022",
+      peek: "Intip game mereka",
       roll: "Lempar dadu",
+      leave: "Kembali ke ruang keluarga",
       rolled: "Dadu {a} dan {b}",
-      canvasLabel: "Papan ShopeePoly mainan dengan rumah, bidak, dan dua dadu",
+      roomLabel:
+        "Ruang keluarga dari kardus saat Lebaran: dua anak di sofa bermain ShopeePoly di tablet sementara ibu mereka memasak di dapur",
+      gameLabel: "Papan ShopeePoly mainan dengan Choki si ayam, Kotak THR, dan dua dadu",
     },
     work: {
       eyebrow: "Karya pilihan",

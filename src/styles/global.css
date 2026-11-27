@@ -271,8 +271,15 @@ input {
 
 .showcase-stage {
   aspect-ratio: 16 / 10;
-  max-height: 34rem;
+  max-height: 36rem;
   margin-inline: auto;
+  border-radius: 1.5rem;
+  transition: background-color 220ms ease;
+}
+
+/* Inside the tablet: the board sits on the game's orange screen. */
+.showcase[data-mode="game"] .showcase-stage {
+  background: linear-gradient(#f05d3b, #f58a52);
 }
 
 .showcase-canvas {
@@ -281,7 +288,7 @@ input {
   height: 100%;
   opacity: 0;
   touch-action: pan-y;
-  transition: opacity 600ms ease;
+  transition: opacity 220ms ease;
 }
 
 .showcase[data-ready] .showcase-canvas {
@@ -294,7 +301,7 @@ input {
 
 .showcase figcaption {
   max-width: 36rem;
-  margin: 0.5rem auto 0;
+  margin: 0.75rem auto 0;
   color: var(--muted);
   font-size: 0.875rem;
   text-align: center;
@@ -306,34 +313,29 @@ input {
 }
 
 .showcase-meta::before,
-.showcase-roll::before {
+.showcase-action::before {
   content: "·";
+  display: inline-block;
   margin-inline: 0.5em;
   color: var(--muted);
-  text-decoration: none;
-  display: inline-block;
 }
 
-.showcase-roll {
+.showcase-action {
   padding: 0;
   border: 0;
   background: none;
   color: var(--ink);
   cursor: pointer;
-}
-
-.showcase-roll span,
-.showcase-roll {
   text-decoration: underline dashed var(--line-strong);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.3em;
 }
 
-.showcase-roll:hover {
+.showcase-action:hover {
   text-decoration-color: currentColor;
 }
 
-.showcase-roll[hidden] {
+.showcase-action[hidden] {
   display: none;
 }
 
