@@ -137,9 +137,9 @@ export const profileByLocale = {
             "Cross-border payments, design systems, frontend monorepos, Node.js BFF APIs, and frontend delivery on AWS.",
         },
         {
-          company: "Fungsi",
+          company: "Supernala",
           role: "Founder / Independent AI Engineer",
-          period: "Nov 2025 - May 2026",
+          period: "Sep 2026 - Present",
           description:
             "An independent lab for coding agents, AI gateways, application deployment, and low-cost infrastructure.",
         },
@@ -302,9 +302,9 @@ export const profileByLocale = {
             "Pembayaran lintas negara, design system, monorepo frontend, BFF API Node.js, dan delivery frontend di AWS.",
         },
         {
-          company: "Fungsi",
+          company: "Supernala",
           role: "Founder / Independent AI Engineer",
-          period: "Nov 2025 - Mei 2026",
+          period: "Sep 2026 - Sekarang",
           description:
             "Lab independen untuk coding agent, AI gateway, deployment aplikasi, dan infrastruktur berbiaya rendah.",
         },
