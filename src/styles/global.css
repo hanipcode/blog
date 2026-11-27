@@ -840,7 +840,8 @@ input {
 .mt-react {
   position: absolute;
   right: 9%;
-  bottom: 0;
+  /* Drops below the trail so the logo lines up with the diorama's floor. */
+  bottom: -3.6rem;
   rotate: 6deg;
 }
 
@@ -954,6 +955,10 @@ input {
 
   .mt-migration {
     width: min(19rem, 90vw);
+  }
+
+  .mt-react {
+    bottom: 0;
   }
 }
 
