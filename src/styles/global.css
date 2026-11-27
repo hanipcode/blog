@@ -193,15 +193,6 @@ input {
   color: var(--ink);
 }
 
-.language-switcher {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.language-switcher [aria-current="true"] {
-  color: var(--ink);
-}
-
 .theme-toggle {
   display: grid;
   place-items: center;

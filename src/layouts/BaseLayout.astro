@@ -86,18 +86,11 @@ const alternateHref = alternateUrl ? new URL(alternateUrl, siteUrl).toString() :
         </a>
         <nav class="site-nav" aria-label={copy[locale].primaryNavigation}>
           <a href={`/${locale}/blog/`}>{copy[locale].blog}</a>
-          <div class="language-switcher" role="group" aria-label={copy[locale].language}>
-            {locale === 'en' ? (
-              <span aria-current="true">EN</span>
-            ) : (
-              <a href={alternateUrl} hreflang="en">EN</a>
-            )}
-            {locale === 'id' ? (
-              <span aria-current="true">ID</span>
-            ) : (
-              <a href={alternateUrl} hreflang="id">ID</a>
-            )}
-          </div>
+          {alternateUrl && (
+            <a class="language-switcher" href={alternateUrl} hreflang={alternateLocale} lang={alternateLocale} aria-label={copy[locale].switchLanguage}>
+              {alternateLocale.toUpperCase()}
+            </a>
+          )}
           <ThemeToggle
             label={copy[locale].theme}
             lightLabel={copy[locale].switchToLight}
