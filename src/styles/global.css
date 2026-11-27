@@ -822,7 +822,7 @@ input {
 
 .showcase-hire:hover,
 .showcase-hire:focus-visible {
-  border-color: var(--ink);
+  border-color: color-mix(in srgb, var(--ink) 45%, transparent);
   color: var(--ink);
 }
 
@@ -856,6 +856,14 @@ input {
   transition:
     opacity 150ms ease,
     translate 150ms ease;
+}
+
+/* In dark mode, tooltips sit on a dark gray instead of glaring light ink. */
+:root[data-theme="dark"] .showcase-hire-tip,
+:root[data-theme="dark"] .mt-bridge-note {
+  background: #2a2a2a;
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--line-strong);
 }
 
 .showcase-hire:hover .showcase-hire-tip,
@@ -896,8 +904,9 @@ input {
 .showcase-tab[aria-selected="true"] {
   opacity: 1;
   transform: translateY(-3px) rotate(-2deg) scale(1.08);
+  /* A softer ring than full ink, which glared white in dark mode. */
   box-shadow:
-    0 0 0 1px var(--ink),
+    0 0 0 1px color-mix(in srgb, var(--ink) 40%, transparent),
     0 6px 12px rgb(0 0 0 / 0.18);
 }
 
