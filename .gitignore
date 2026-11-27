@@ -21,6 +21,9 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
+# Amp orb runtime files
+.amp/portals/*
+
 # Editors and operating systems
 .DS_Store
 .idea/

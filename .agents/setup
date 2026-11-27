@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+step() {
+  local label=$1
+  shift
+  printf '\n==> %s\n' "$label"
+  time "$@"
+}
+
+step "Checking Node.js" node -e '
+  const [major, minor] = process.versions.node.split(".").map(Number);
+  if (major < 22 || (major === 22 && minor < 12)) {
+    console.error(`Node.js >=22.12.0 is required; found ${process.versions.node}`);
+    process.exit(1);
+  }
+  console.log(`Node.js ${process.versions.node}`);
+'
+
+step "Activating pnpm 10.26.1" corepack prepare pnpm@10.26.1 --activate
+step "Installing dependencies" pnpm install --frozen-lockfile
