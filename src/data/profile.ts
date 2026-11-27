@@ -34,7 +34,7 @@ export const profileByLocale = {
       leave: "Back to the living room",
       rolled: "Rolled {a} and {b}",
       roomLabel:
-        "A cardboard living room at Lebaran: two kids on a sofa play ShopeePoly on a tablet while their mother cooks in the kitchen",
+        "A cardboard living room at Lebaran: on the sofa a boy plays ShopeePoly on his phone while his sister cheers, and their mother cooks in the kitchen",
       gameLabel: "A toy ShopeePoly board with Choki the chicken, the THR box, and two dice",
     },
     work: {
@@ -201,7 +201,7 @@ export const profileByLocale = {
       leave: "Kembali ke ruang keluarga",
       rolled: "Dadu {a} dan {b}",
       roomLabel:
-        "Ruang keluarga dari kardus saat Lebaran: dua anak di sofa bermain ShopeePoly di tablet sementara ibu mereka memasak di dapur",
+        "Ruang keluarga dari kardus saat Lebaran: di sofa seorang anak laki-laki bermain ShopeePoly di ponselnya sambil disoraki adiknya, sementara ibu mereka memasak di dapur",
       gameLabel: "Papan ShopeePoly mainan dengan Choki si ayam, Kotak THR, dan dua dadu",
     },
     work: {

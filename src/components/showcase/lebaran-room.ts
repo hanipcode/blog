@@ -4,7 +4,7 @@ import { canvasTexture, cutout, font, paperGrain, shadows, standee } from "./dio
 import { drawKetupat, drawLeaf, drawMiniBoard } from "./shopee-poly-board";
 
 // A cutaway living room at Lebaran: two kids on the sofa playing ShopeePoly on
-// a tablet while their mother cooks opor in the kitchen.
+// a phone while their mother cooks opor in the kitchen.
 
 const ROOM = 10;
 const FLOOR_HEIGHT = 0.5;
@@ -272,118 +272,249 @@ function stroke(ctx: CanvasRenderingContext2D) {
   ctx.stroke();
 }
 
-interface KidStyle {
-  skin: string;
-  outfit: string;
-  trim: string;
-  legs: string;
-  headwear: "peci" | "hijab";
-  // Which side the tablet is on, so the arms reach toward it.
-  reach: -1 | 1;
+// A thick cartoon limb: dark outline first, then the fill on top.
+function limb(ctx: CanvasRenderingContext2D, points: [number, number][], color: string, width: number) {
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(...points[0]);
+  for (const point of points.slice(1)) ctx.lineTo(...point);
+  ctx.strokeStyle = palette.outline;
+  ctx.lineWidth = width + 12;
+  ctx.stroke();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.stroke();
 }
 
-function drawKid(style: KidStyle) {
+function dot(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: string, outlined = true) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+  if (outlined) stroke(ctx);
+}
+
+interface PlayerStyle {
+  outfit: string;
+  legs: string;
+  headwear: "peci" | "hijab";
+  pose: "playing" | "cheering";
+}
+
+const PLAYER_WIDTH = 360;
+const PLAYER_HEIGHT = 420;
+
+// A kid sitting sideways on the sofa, drawn facing right; the sister is mirrored
+// so the two face each other over the phone.
+function drawPlayer(style: PlayerStyle, mirrored: boolean) {
   return (ctx: CanvasRenderingContext2D) => {
-    ctx.lineJoin = "round";
-    ctx.lineCap = "round";
-    // Shins and shoes, dangling over the sofa edge
-    for (const x of [124, 176]) {
-      ctx.fillStyle = style.legs;
+    if (mirrored) {
+      ctx.translate(PLAYER_WIDTH, 0);
+      ctx.scale(-1, 1);
+    }
+    const skin = palette.skin;
+
+    // Legs: thighs along the seat, shins dangling, shoes pointing forward
+    for (const [dx, dy, shade] of [[0, 0, 0.85], [12, 10, 1]] as const) {
+      ctx.globalAlpha = 1;
+      limb(ctx, [[150 + dx, 262 + dy], [236 + dx, 266 + dy], [244 + dx, 348 + dy]], style.legs, 32);
+      ctx.fillStyle = shade < 1 ? "#3a2e28" : "#4a3a32";
       ctx.beginPath();
-      ctx.roundRect(x - 17, 250, 34, 96, 12);
-      ctx.fill();
-      stroke(ctx);
-      ctx.fillStyle = "#4a3a32";
-      ctx.beginPath();
-      ctx.ellipse(x, 352, 22, 13, 0, 0, Math.PI * 2);
+      ctx.ellipse(258 + dx, 358 + dy, 26, 12, 0, 0, Math.PI * 2);
       ctx.fill();
       stroke(ctx);
     }
-    // Lap
-    ctx.fillStyle = style.legs;
-    ctx.beginPath();
-    ctx.roundRect(88, 222, 124, 44, 20);
-    ctx.fill();
-    stroke(ctx);
-    // Body
+
+    // Far arm, behind the body
+    if (style.pose === "playing") limb(ctx, [[192, 166], [226, 222], [262, 204]], style.outfit, 22);
+    else limb(ctx, [[188, 160], [226, 112], [240, 62]], style.outfit, 22);
+    if (style.pose === "cheering") {
+      dot(ctx, 242, 56, 15, skin);
+      // Excitement marks around the raised fist
+      ctx.strokeStyle = palette.outline;
+      ctx.lineWidth = 5;
+      for (const [x1, y1, x2, y2] of [[262, 30, 276, 16], [270, 58, 290, 56], [226, 28, 222, 10]]) {
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+    }
+
+    // Body, leaning in toward the game
+    ctx.save();
+    ctx.translate(166, 214);
+    ctx.rotate(0.2);
     ctx.fillStyle = style.outfit;
     ctx.beginPath();
-    ctx.roundRect(96, 138, 108, 106, 30);
+    ctx.roundRect(-44, -70, 88, 140, 32);
     ctx.fill();
     stroke(ctx);
-    ctx.strokeStyle = style.trim;
-    ctx.lineWidth = 6;
-    ctx.beginPath();
-    ctx.moveTo(150, 146);
-    ctx.lineTo(150, 196);
-    ctx.stroke();
-    // Arms reaching toward the tablet on the lap
-    const hand = 150 + style.reach * 52;
-    for (const side of [-1, 1]) {
-      ctx.strokeStyle = palette.outline;
-      ctx.lineWidth = 30;
+    ctx.restore();
+
+    // Phone, held sideways with the game glowing on it
+    if (style.pose === "playing") {
+      ctx.save();
+      ctx.translate(262, 202);
+      ctx.rotate(-0.4);
+      ctx.fillStyle = "#2b2b30";
       ctx.beginPath();
-      ctx.moveTo(150 + side * 50, 160);
-      ctx.quadraticCurveTo(150 + side * 62, 210, hand + side * 14, 232);
-      ctx.stroke();
-      ctx.strokeStyle = style.outfit;
-      ctx.lineWidth = 18;
-      ctx.stroke();
-      ctx.fillStyle = style.skin;
+      ctx.roundRect(-36, -21, 72, 42, 9);
+      ctx.fill();
+      stroke(ctx);
+      ctx.fillStyle = "#ee4d2d";
+      ctx.fillRect(-29, -15, 58, 30);
+      ctx.fillStyle = "#2a8c84";
+      ctx.fillRect(-12, -10, 24, 20);
+      ctx.fillStyle = "#f2f1dc";
+      ctx.fillRect(-6, -5, 12, 10);
+      ctx.restore();
+    }
+
+    // Near arm
+    if (style.pose === "playing") {
+      limb(ctx, [[170, 172], [198, 234], [246, 218]], style.outfit, 24);
+      dot(ctx, 246, 216, 13, skin);
+      dot(ctx, 278, 192, 12, skin);
+    } else {
+      limb(ctx, [[172, 170], [214, 200], [262, 196]], style.outfit, 24);
+      dot(ctx, 264, 196, 13, skin);
+      ctx.fillStyle = skin;
       ctx.beginPath();
-      ctx.arc(hand + side * 14, 234, 12, 0, Math.PI * 2);
+      ctx.roundRect(270, 189, 26, 10, 5);
       ctx.fill();
       stroke(ctx);
     }
-    // Hijab drapes behind the head and over the shoulders
+
+    // Head, turned toward the phone
+    const hx = 198;
+    const hy = 104;
     if (style.headwear === "hijab") {
       ctx.fillStyle = "#f2a7b8";
       ctx.beginPath();
-      ctx.moveTo(84, 160);
-      ctx.quadraticCurveTo(84, 30, 150, 30);
-      ctx.quadraticCurveTo(216, 30, 216, 160);
-      ctx.quadraticCurveTo(150, 184, 84, 160);
+      ctx.moveTo(hx - 58, hy + 70);
+      ctx.quadraticCurveTo(hx - 66, hy - 60, hx + 2, hy - 62);
+      ctx.quadraticCurveTo(hx + 66, hy - 60, hx + 58, hy + 40);
+      ctx.quadraticCurveTo(hx + 40, hy + 86, hx - 58, hy + 70);
       ctx.fill();
       stroke(ctx);
-    }
-    // Head
-    ctx.fillStyle = style.skin;
-    ctx.beginPath();
-    ctx.ellipse(150, 98, style.headwear === "hijab" ? 40 : 48, style.headwear === "hijab" ? 44 : 50, 0, 0, Math.PI * 2);
-    ctx.fill();
-    stroke(ctx);
-    if (style.headwear === "peci") {
+      ctx.fillStyle = skin;
+      ctx.beginPath();
+      ctx.ellipse(hx + 14, hy + 4, 38, 42, 0, 0, Math.PI * 2);
+      ctx.fill();
+      stroke(ctx);
+    } else {
+      dot(ctx, hx - 30, hy + 8, 12, skin);
+      ctx.fillStyle = skin;
+      ctx.beginPath();
+      ctx.ellipse(hx, hy, 50, 50, 0, 0, Math.PI * 2);
+      ctx.fill();
+      stroke(ctx);
+      ctx.save();
+      ctx.translate(hx - 4, hy - 44);
+      ctx.rotate(0.12);
       ctx.fillStyle = "#2b2b2f";
       ctx.beginPath();
-      ctx.moveTo(108, 70);
-      ctx.lineTo(114, 36);
-      ctx.lineTo(186, 36);
-      ctx.lineTo(192, 70);
+      ctx.moveTo(-48, 14);
+      ctx.lineTo(-42, -22);
+      ctx.lineTo(42, -22);
+      ctx.lineTo(48, 14);
       ctx.closePath();
       ctx.fill();
       stroke(ctx);
-      ctx.fillStyle = "#2b2b2f";
-      ctx.fillRect(100, 74, 10, 22);
-      ctx.fillRect(190, 74, 10, 22);
+      ctx.restore();
     }
-    // Face, looking down at the game
-    ctx.strokeStyle = palette.outline;
-    ctx.lineWidth = 5;
-    for (const x of [132, 168]) {
-      ctx.beginPath();
-      ctx.arc(x, 104, 7, 0.15 * Math.PI, 0.85 * Math.PI);
-      ctx.stroke();
-    }
+
+    // Face
     ctx.fillStyle = "#f4a09a";
-    for (const x of [122, 178]) {
+    ctx.beginPath();
+    ctx.ellipse(hx + 34, hy + 18, 9, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = palette.outline;
+    ctx.fillStyle = palette.outline;
+    ctx.lineWidth = 5;
+    if (style.pose === "playing") {
+      // Focused: eyes on the screen, tongue poking out
+      for (const x of [hx + 14, hx + 38]) {
+        ctx.beginPath();
+        ctx.ellipse(x, hy + 2, 5, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.beginPath();
-      ctx.ellipse(x, 120, 9, 5, 0, 0, Math.PI * 2);
+      ctx.moveTo(hx + 6, hy - 14);
+      ctx.lineTo(hx + 22, hy - 10);
+      ctx.moveTo(hx + 32, hy - 11);
+      ctx.lineTo(hx + 46, hy - 15);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(hx + 18, hy + 30);
+      ctx.lineTo(hx + 40, hy + 28);
+      ctx.stroke();
+      ctx.fillStyle = "#f07f86";
+      ctx.beginPath();
+      ctx.arc(hx + 32, hy + 31, 7, 0, Math.PI);
+      ctx.fill();
+      stroke(ctx);
+    } else {
+      // Delighted: happy closed eyes, open mouth
+      for (const x of [hx + 4, hx + 30]) {
+        ctx.beginPath();
+        ctx.arc(x, hy + 4, 7, Math.PI * 1.1, Math.PI * 1.9);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#8f2f2e";
+      ctx.beginPath();
+      ctx.moveTo(hx + 8, hy + 20);
+      ctx.quadraticCurveTo(hx + 20, hy + 46, hx + 34, hy + 20);
+      ctx.closePath();
+      ctx.fill();
+      stroke(ctx);
+    }
+  };
+}
+
+// What they're playing, shown the way comics do: a thought bubble.
+function drawGameBubble(ctx: CanvasRenderingContext2D) {
+  ctx.fillStyle = "#ffffff";
+  ctx.strokeStyle = palette.outline;
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.roundRect(40, 24, 340, 236, 48);
+  ctx.fill();
+  ctx.stroke();
+  for (const [x, y, r] of [[118, 290, 18], [86, 322, 11]]) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(66, 48, 288, 188, 22);
+  ctx.clip();
+  ctx.translate(66, 48);
+  drawMiniBoard(ctx, 288, 188);
+  ctx.restore();
+  // A pair of dice tumbling out of the corner
+  for (const [x, y, angle, pips] of [[330, 214, 0.3, 5], [366, 182, -0.25, 3]] as const) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.fillStyle = "#fbf8f1";
+    ctx.beginPath();
+    ctx.roundRect(-20, -20, 40, 40, 8);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = palette.outline;
+    const spots = pips === 5 ? [[-9, -9], [9, -9], [0, 0], [-9, 9], [9, 9]] : [[-9, -9], [0, 0], [9, 9]];
+    for (const [px, py] of spots) {
+      ctx.beginPath();
+      ctx.arc(px, py, 3.6, 0, Math.PI * 2);
       ctx.fill();
     }
-    ctx.beginPath();
-    ctx.arc(150, 122, 9, 0.1 * Math.PI, 0.9 * Math.PI);
-    ctx.stroke();
-  };
+    ctx.restore();
+  }
 }
 
 // Mother at the stove, seen from behind
@@ -522,8 +653,9 @@ function hangingKetupat(ctx: CanvasRenderingContext2D) {
 
 export interface LebaranRoom {
   group: THREE.Group;
-  tablet: THREE.Object3D;
-  tabletHit: THREE.Object3D;
+  // The thought bubble showing their game; peeking dives into it.
+  game: THREE.Object3D;
+  gameHit: THREE.Object3D;
 }
 
 export function buildRoom(): LebaranRoom {
@@ -613,43 +745,35 @@ export function buildRoom(): LebaranRoom {
   }
   const seatTop = seatBottom + 0.72;
 
-  // The kids, sharing one tablet between them
-  const kidHeight = 2.1;
-  // Higher z is further left on screen, so the left kid reaches right and vice versa.
-  const kids = [
-    { z: sofaZ + 0.62, style: { skin: palette.skin, outfit: "#fbf7ef", trim: palette.gold, legs: "#3e6e8e", headwear: "peci", reach: 1 } as KidStyle },
-    { z: sofaZ - 0.62, style: { skin: palette.skin, outfit: "#f4c2cf", trim: "#ffffff", legs: "#f4c2cf", headwear: "hijab", reach: -1 } as KidStyle },
+  // The kids, turned toward each other over the phone
+  const playerHeight = 2.4;
+  const playerWidth = playerHeight * (PLAYER_WIDTH / PLAYER_HEIGHT);
+  // Higher z is further left on screen: the brother plays on the left, his sister cheers on the right.
+  const players = [
+    { z: sofaZ + 0.6, style: { outfit: "#fbf7ef", legs: "#3e6e8e", headwear: "peci", pose: "playing" } as PlayerStyle, mirrored: false },
+    { z: sofaZ - 0.6, style: { outfit: "#f4c2cf", legs: "#f4c2cf", headwear: "hijab", pose: "cheering" } as PlayerStyle, mirrored: true },
   ];
-  for (const { z, style } of kids) {
-    const kid = standee(cutout(300, 380, drawKid(style)), kidHeight * (300 / 380), kidHeight);
-    // The lap sits at ~35% of the drawing's height; put it on the seat.
-    kid.position.set(sofaX + 0.35, seatTop - kidHeight * 0.33, z);
-    kid.rotation.y = facing;
-    group.add(kid);
+  for (const { z, style, mirrored } of players) {
+    const player = standee(cutout(PLAYER_WIDTH, PLAYER_HEIGHT, drawPlayer(style, mirrored)), playerWidth, playerHeight);
+    // The seat line sits at ~36% of the drawing's height; perch on the cushion's front edge.
+    player.position.set(sofaX + 0.62, seatTop - playerHeight * 0.36 + 0.03, z);
+    player.rotation.y = facing;
+    group.add(player);
   }
 
-  const screen = canvasTexture(512, 360, (ctx) => drawMiniBoard(ctx, 512, 360));
-  const tablet = new THREE.Group();
-  const tabletBody = box(0.8, 0.05, 0.56, mat("#2b2b30", 0.4), 0.04);
-  const tabletScreen = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.72, 0.49),
-    new THREE.MeshStandardMaterial({ map: screen, emissive: "#ffffff", emissiveMap: screen, emissiveIntensity: 0.55, roughness: 0.3 }),
-  );
-  tabletScreen.rotation.x = -Math.PI / 2;
-  tabletScreen.position.y = 0.03;
-  tablet.add(tabletBody, tabletScreen);
-  tablet.position.set(sofaX + 0.72, seatTop + 0.14, sofaZ);
-  // Resting on their laps, tipped a little toward the viewer so the glowing game shows.
-  tablet.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0.45, 1.6, 0.45).normalize());
-  tablet.rotateY(-Math.PI / 4);
-  group.add(tablet);
-  // A larger, invisible target so the tablet is easy to click.
-  const tabletHit = new THREE.Mesh(
-    new THREE.BoxGeometry(1.3, 0.7, 1.3),
+  const bubbleHeight = 1.8;
+  const game = standee(cutout(420, 340, drawGameBubble), bubbleHeight * (420 / 340), bubbleHeight);
+  game.position.set(sofaX + 0.8, seatTop + 1.7, sofaZ - 0.2);
+  game.rotation.y = facing;
+  group.add(game);
+  // A generous invisible target around the bubble and the kids so the game is easy to open.
+  const gameHit = new THREE.Mesh(
+    new THREE.BoxGeometry(1.6, 3.8, 2.8),
     new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false }),
   );
-  tabletHit.position.copy(tablet.position);
-  group.add(tabletHit);
+  gameHit.position.set(sofaX + 0.7, seatTop + 1.3, sofaZ);
+  gameHit.rotation.y = facing;
+  group.add(gameHit);
 
   // Hanging ketupat over the sofa
   for (const [z, drop] of [[1.3, 0.9], [0.1, 0.6], [-1.1, 1.05], [-2.4, 0.7], [-3.6, 0.95]] as const) {
@@ -740,5 +864,5 @@ export function buildRoom(): LebaranRoom {
   mother.rotation.y = facing;
   group.add(mother);
 
-  return { group, tablet, tabletHit };
+  return { group, game, gameHit };
 }

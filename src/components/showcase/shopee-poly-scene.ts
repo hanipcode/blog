@@ -4,7 +4,7 @@ import { buildRoom } from "./lebaran-room";
 import { buildBoard } from "./shopee-poly-board";
 
 // The ShopeePoly showcase: a Lebaran living room where two kids play the game
-// on a tablet. Peeking at the tablet dives into the playable board.
+// on a phone. Peeking at their game dives into the playable board.
 
 export type ShowcaseMode = "room" | "game";
 
@@ -114,16 +114,17 @@ export function mountShopeePoly(canvas: HTMLCanvasElement, options: Options): Sh
   async function peek() {
     if (mode === "game" || transitioning) return;
     transitioning = true;
-    // Dive toward the tablet, then cut to the board as if we fell into the screen.
-    const tablet = new THREE.Vector3();
-    room.tablet.getWorldPosition(tablet);
+    // Dive into the thought bubble, then cut to the board as if we fell into their game.
+    const bubble = new THREE.Vector3();
+    room.game.getWorldPosition(bubble);
+    bubble.y += 0.75;
     const fromPosition = camera.position.clone();
     const fromTarget = lookTarget.clone();
-    const toPosition = tablet.clone().add(new THREE.Vector3(1.4, 2.2, 1.4));
+    const toPosition = bubble.clone().add(new THREE.Vector3(1.4, 2.2, 1.4));
     await animate(700, (t) => {
       const eased = easeInOut(t);
       camera.position.lerpVectors(fromPosition, toPosition, eased);
-      lookTarget.lerpVectors(fromTarget, tablet, eased);
+      lookTarget.lerpVectors(fromTarget, bubble, eased);
       camera.lookAt(lookTarget);
     });
     await fade(0);
@@ -158,12 +159,12 @@ export function mountShopeePoly(canvas: HTMLCanvasElement, options: Options): Sh
     return values;
   }
 
-  // Picking: the tablet in the room, the dice or Choki on the board.
+  // Picking: the kids and their game bubble in the room, the dice or Choki on the board.
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   const hit = () => {
     raycaster.setFromCamera(pointer, camera);
-    const targets = mode === "room" ? [room.tabletHit] : board.pickables;
+    const targets = mode === "room" ? [room.gameHit] : board.pickables;
     return raycaster.intersectObjects(targets, true).length > 0;
   };
   const onPointerMove = (event: PointerEvent) => {
