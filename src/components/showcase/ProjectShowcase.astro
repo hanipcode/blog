@@ -1,0 +1,72 @@
+---
+import type { Locale } from '@lib/i18n';
+import { profileByLocale } from '../../data/profile';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const showcase = profileByLocale[locale].showcase;
+const [beforeProject, afterProject] = showcase.caption.split('{project}');
+---
+
+<figure class="showcase" aria-labelledby="showcase-caption">
+  <div class="showcase-stage">
+    <canvas class="showcase-canvas" role="img" aria-label={showcase.canvasLabel}></canvas>
+  </div>
+  <figcaption id="showcase-caption">
+    {beforeProject}<span class="showcase-project">ShopeePoly</span>{afterProject}
+    <span class="showcase-meta">{showcase.meta}</span>
+    <button class="showcase-roll" type="button" data-rolled={showcase.rolled} hidden>{showcase.roll}</button>
+    <span class="sr-only" aria-live="polite" data-showcase-status></span>
+  </figcaption>
+</figure>
+
+<script>
+  import type { ShopeePolyScene } from './shopee-poly-scene';
+
+  const canvas = document.querySelector<HTMLCanvasElement>('.showcase-canvas');
+  const rollButton = document.querySelector<HTMLButtonElement>('.showcase-roll');
+  const status = document.querySelector<HTMLElement>('[data-showcase-status]');
+  const theme = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (canvas && rollButton && status) {
+    let scene: ShopeePolyScene | undefined;
+
+    const announce = (values: [number, number]) => {
+      status.textContent = (rollButton.dataset.rolled ?? '')
+        .replace('{a}', String(values[0]))
+        .replace('{b}', String(values[1]));
+    };
+
+    const mount = async () => {
+      const { mountShopeePoly } = await import('./shopee-poly-scene');
+      await document.fonts.load('800 64px "Inter Variable"');
+      const figure = canvas.closest('.showcase');
+      try {
+        scene = mountShopeePoly(canvas, { theme: theme(), reducedMotion: reducedMotion.matches, onRolled: announce });
+      } catch {
+        // No WebGL: keep the caption and drop the empty stage.
+        figure?.setAttribute('data-unsupported', '');
+        observer.disconnect();
+        return;
+      }
+      figure?.setAttribute('data-ready', '');
+      rollButton.hidden = false;
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !scene) void mount();
+        scene?.setActive(entry.isIntersecting);
+      },
+      { rootMargin: '200px' },
+    );
+    observer.observe(canvas);
+
+    rollButton.addEventListener('click', () => void scene?.roll());
+    window.addEventListener('themechange', () => scene?.setTheme(theme()));
+  }
+</script>

@@ -25,6 +25,14 @@ export const profileByLocale = {
       reach:
         "You can reach me at {x} and via {email}. You can see some of my code on {github}, and where I have worked on {linkedin}.",
     },
+    showcase: {
+      caption:
+        "Hanif led the five engineers behind {project}, the Monopoly game inside Shopee that reached one million daily players.",
+      meta: "Shopee Games · 2020–2022",
+      roll: "Roll the dice",
+      rolled: "Rolled {a} and {b}",
+      canvasLabel: "A toy ShopeePoly board with houses, a pawn, and two dice",
+    },
     work: {
       eyebrow: "Selected work",
       problem: "What was needed",
@@ -179,6 +187,14 @@ export const profileByLocale = {
         "Terbuka untuk peran lead engineering dan proyek konsultasi pilihan",
       reach:
         "Anda bisa menghubungi saya di {x} dan lewat {email}. Sebagian kode saya ada di {github}, dan riwayat kerja saya di {linkedin}.",
+    },
+    showcase: {
+      caption:
+        "Hanif memimpin lima engineer di balik {project}, game Monopoli di dalam Shopee yang mencapai satu juta pemain harian.",
+      meta: "Shopee Games · 2020–2022",
+      roll: "Lempar dadu",
+      rolled: "Dadu {a} dan {b}",
+      canvasLabel: "Papan ShopeePoly mainan dengan rumah, bidak, dan dua dadu",
     },
     work: {
       eyebrow: "Karya pilihan",

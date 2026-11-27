@@ -36,6 +36,7 @@
     "remark-frontmatter": "^5.0.0",
     "remark-mdx": "^3.1.1",
     "remark-parse": "^11.0.0",
+    "three": "^0.187.0",
     "unified": "^11.0.5"
   },
   "devDependencies": {
@@ -44,6 +45,7 @@
     "@types/node": "^24.0.0",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
+    "@types/three": "^0.187.0",
     "@types/turndown": "^5.0.5",
     "cheerio": "^1.1.2",
     "sharp": "^0.35.3",
