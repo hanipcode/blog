@@ -785,12 +785,83 @@ input {
 }
 
 /* Project picker: framed scene thumbnails, the picked one lifted */
+.showcase-picker {
+  --thumb-w: 4.5rem;
+  --thumb-gap: 0.75rem;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--thumb-gap);
+  margin-top: 1.5rem;
+}
+
+/* Kept as a real box (not display: contents) so the tablist role survives. */
 .showcase-tabs {
   display: flex;
-  flex-wrap: wrap;
   justify-content: center;
-  gap: 0.75rem;
-  margin-top: 1.5rem;
+  gap: var(--thumb-gap);
+}
+
+/* The empty "your company here" slot after the projects */
+.showcase-hire {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: calc(var(--thumb-w) + 6px);
+  height: calc(var(--thumb-w) * 0.611 + 6px);
+  border: 2px dashed var(--line-strong);
+  border-radius: 0.6rem;
+  color: var(--muted);
+  transition:
+    transform 120ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.showcase-hire:hover,
+.showcase-hire:focus-visible {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+/* Tactile press */
+.showcase-hire:active {
+  transform: scale(0.92);
+}
+
+.showcase-hire:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.showcase-hire-tip {
+  position: absolute;
+  z-index: 3;
+  bottom: calc(100% + 0.6rem);
+  left: 50%;
+  width: max-content;
+  max-width: 14rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 0.6rem;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  translate: -50% 4px;
+  transition:
+    opacity 150ms ease,
+    translate 150ms ease;
+}
+
+.showcase-hire:hover .showcase-hire-tip,
+.showcase-hire:focus-visible .showcase-hire-tip {
+  opacity: 1;
+  translate: -50% 0;
 }
 
 .showcase-tab {
@@ -812,8 +883,8 @@ input {
 
 .showcase-tab img {
   display: block;
-  width: 4.5rem;
-  height: 2.75rem;
+  width: var(--thumb-w, 4.5rem);
+  height: calc(var(--thumb-w, 4.5rem) * 0.611);
   object-fit: cover;
 }
 
@@ -1152,6 +1223,23 @@ input {
 
   .showcase-caption {
     font-size: 0.8125rem;
+  }
+
+  /* Five slots on one row, so the picker never wraps and shifts. */
+  .showcase-picker {
+    --thumb-w: min(4.5rem, calc((100vw - 2rem - 4 * 0.5rem) / 5 - 6px));
+    --thumb-gap: 0.5rem;
+  }
+
+  .showcase-hire-tip {
+    right: 0;
+    left: auto;
+    translate: 0 4px;
+  }
+
+  .showcase-hire:hover .showcase-hire-tip,
+  .showcase-hire:focus-visible .showcase-hire-tip {
+    translate: 0 0;
   }
 
   .mt-migration {

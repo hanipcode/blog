@@ -1,6 +1,6 @@
 ---
 import type { Locale } from '@lib/i18n';
-import { profileByLocale } from '../../data/profile';
+import { identity, profileByLocale } from '../../data/profile';
 import HlwintStage from './HlwintStage.astro';
 import MidtransStage from './MidtransStage.astro';
 import ShopeePolyStage from './ShopeePolyStage.astro';
@@ -12,6 +12,7 @@ interface Props {
 
 const { locale } = Astro.props;
 const profile = profileByLocale[locale];
+const hireUrl = `mailto:${identity.email}?subject=${encodeURIComponent(profile.hireSlot.subject)}`;
 // In career order. Only the selected project's scene loads; the rest load when picked.
 const projects = [
   { id: 'hlwint', name: 'HlwintLive', copy: profile.showcases.hlwint, Stage: HlwintStage },
@@ -28,6 +29,7 @@ const projects = [
     </div>
   ))}
 
+  <div class="showcase-picker">
   <div class="showcase-tabs" role="tablist" aria-label={profile.showcasesLabel}>
     {projects.map(({ id, name }, index) => (
       <button
@@ -43,6 +45,12 @@ const projects = [
         <img src={`/showcase/${id}.webp`} alt={name} width="120" height="72" loading="lazy" decoding="async" />
       </button>
     ))}
+  </div>
+  <!-- An empty slot after the projects: the next one could be the visitor's company. -->
+  <a class="showcase-hire" href={hireUrl} aria-describedby="showcase-hire-tip">
+    <span class="sr-only">{profile.hireSlot.label}</span>
+    <span class="showcase-hire-tip" id="showcase-hire-tip" role="tooltip">{profile.hireSlot.tooltip}</span>
+  </a>
   </div>
 
   <!-- All captions share one grid cell, so the block is always as tall as the longest. -->

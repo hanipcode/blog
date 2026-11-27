@@ -26,6 +26,11 @@ export const profileByLocale = {
         "You can reach me at {x} and via {email}. You can see some of my code on {github}, and where I have worked on {linkedin}.",
     },
     showcasesLabel: "Projects",
+    hireSlot: {
+      label: "Email me about working together",
+      tooltip: "Your company can fill this space if you hire me.",
+      subject: "Working together",
+    },
     showcases: {
       xenith: {
         caption:
@@ -238,6 +243,11 @@ export const profileByLocale = {
         "Anda bisa menghubungi saya di {x} dan lewat {email}. Sebagian kode saya ada di {github}, dan riwayat kerja saya di {linkedin}.",
     },
     showcasesLabel: "Proyek",
+    hireSlot: {
+      label: "Kirim email untuk bekerja sama",
+      tooltip: "Perusahaanmu bisa mengisi tempat ini kalau merekrut saya.",
+      subject: "Bekerja sama",
+    },
     showcases: {
       xenith: {
         caption:
