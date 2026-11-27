@@ -3,8 +3,9 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import { canvasTexture, cutout, font, paperGrain, shadows, standee } from "./diorama-kit";
 import { drawKetupat, drawLeaf, drawMiniBoard } from "./shopee-poly-board";
 
-// A cutaway living room at Lebaran: two kids on the sofa playing ShopeePoly on
-// a phone while their mother cooks opor in the kitchen.
+// A cutaway living room on Lebaran day: relatives trade Eid greetings, kids
+// play a paper board game on the rug, mom cooks opor, and a young woman on the
+// sofa holds ShopeePoly up on her phone for the viewer.
 
 const ROOM = 10;
 const FLOOR_HEIGHT = 0.5;
@@ -295,226 +296,423 @@ function dot(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, col
   if (outlined) stroke(ctx);
 }
 
-interface PlayerStyle {
-  outfit: string;
-  legs: string;
-  headwear: "peci" | "hijab";
-  pose: "playing" | "cheering";
-}
+const GIRL_WIDTH = 320;
+const GIRL_HEIGHT = 480;
 
-const PLAYER_WIDTH = 360;
-const PLAYER_HEIGHT = 420;
-
-// A kid sitting sideways on the sofa, drawn facing right; the sister is mirrored
-// so the two face each other over the phone.
-function drawPlayer(style: PlayerStyle, mirrored: boolean) {
-  return (ctx: CanvasRenderingContext2D) => {
-    if (mirrored) {
-      ctx.translate(PLAYER_WIDTH, 0);
-      ctx.scale(-1, 1);
-    }
-    const skin = palette.skin;
-
-    // Legs: thighs along the seat, shins dangling, shoes pointing forward
-    for (const [dx, dy, shade] of [[0, 0, 0.85], [12, 10, 1]] as const) {
-      ctx.globalAlpha = 1;
-      limb(ctx, [[150 + dx, 262 + dy], [236 + dx, 266 + dy], [244 + dx, 348 + dy]], style.legs, 32);
-      ctx.fillStyle = shade < 1 ? "#3a2e28" : "#4a3a32";
-      ctx.beginPath();
-      ctx.ellipse(258 + dx, 358 + dy, 26, 12, 0, 0, Math.PI * 2);
-      ctx.fill();
-      stroke(ctx);
-    }
-
-    // Far arm, behind the body
-    if (style.pose === "playing") limb(ctx, [[192, 166], [226, 222], [262, 204]], style.outfit, 22);
-    else limb(ctx, [[188, 160], [226, 112], [240, 62]], style.outfit, 22);
-    if (style.pose === "cheering") {
-      dot(ctx, 242, 56, 15, skin);
-      // Excitement marks around the raised fist
-      ctx.strokeStyle = palette.outline;
-      ctx.lineWidth = 5;
-      for (const [x1, y1, x2, y2] of [[262, 30, 276, 16], [270, 58, 290, 56], [226, 28, 222, 10]]) {
-        ctx.beginPath();
-        ctx.moveTo(x1, y1);
-        ctx.lineTo(x2, y2);
-        ctx.stroke();
-      }
-    }
-
-    // Body, leaning in toward the game
-    ctx.save();
-    ctx.translate(166, 214);
-    ctx.rotate(0.2);
-    ctx.fillStyle = style.outfit;
+// A young woman on the sofa holding her phone out toward the viewer, with a wink.
+function drawPhoneGirl(ctx: CanvasRenderingContext2D) {
+  const skin = palette.skin;
+  ctx.lineJoin = "round";
+  // Long hair behind the shoulders
+  ctx.fillStyle = "#2d211c";
+  ctx.beginPath();
+  ctx.moveTo(108, 80);
+  ctx.quadraticCurveTo(84, 160, 96, 222);
+  ctx.lineTo(224, 222);
+  ctx.quadraticCurveTo(236, 160, 212, 80);
+  ctx.closePath();
+  ctx.fill();
+  stroke(ctx);
+  // Long skirt over the lap, falling to the ankles
+  ctx.fillStyle = palette.gold;
+  ctx.beginPath();
+  ctx.moveTo(90, 294);
+  ctx.quadraticCurveTo(160, 280, 230, 294);
+  ctx.lineTo(240, 452);
+  ctx.lineTo(80, 452);
+  ctx.closePath();
+  ctx.fill();
+  stroke(ctx);
+  ctx.strokeStyle = "rgba(0,0,0,0.12)";
+  ctx.lineWidth = 4;
+  for (const x of [130, 190]) {
     ctx.beginPath();
-    ctx.roundRect(-44, -70, 88, 140, 32);
+    ctx.moveTo(x, 320);
+    ctx.lineTo(x + (x < 160 ? -8 : 8), 446);
+    ctx.stroke();
+  }
+  for (const x of [128, 192]) {
+    ctx.fillStyle = "#7a3b2e";
+    ctx.beginPath();
+    ctx.ellipse(x, 462, 24, 11, 0, 0, Math.PI * 2);
     ctx.fill();
     stroke(ctx);
-    ctx.restore();
-
-    // Phone, held sideways with the game glowing on it
-    if (style.pose === "playing") {
-      ctx.save();
-      ctx.translate(262, 202);
-      ctx.rotate(-0.4);
-      ctx.fillStyle = "#2b2b30";
-      ctx.beginPath();
-      ctx.roundRect(-36, -21, 72, 42, 9);
-      ctx.fill();
-      stroke(ctx);
-      ctx.fillStyle = "#ee4d2d";
-      ctx.fillRect(-29, -15, 58, 30);
-      ctx.fillStyle = "#2a8c84";
-      ctx.fillRect(-12, -10, 24, 20);
-      ctx.fillStyle = "#f2f1dc";
-      ctx.fillRect(-6, -5, 12, 10);
-      ctx.restore();
-    }
-
-    // Near arm
-    if (style.pose === "playing") {
-      limb(ctx, [[170, 172], [198, 234], [246, 218]], style.outfit, 24);
-      dot(ctx, 246, 216, 13, skin);
-      dot(ctx, 278, 192, 12, skin);
-    } else {
-      limb(ctx, [[172, 170], [214, 200], [262, 196]], style.outfit, 24);
-      dot(ctx, 264, 196, 13, skin);
-      ctx.fillStyle = skin;
-      ctx.beginPath();
-      ctx.roundRect(270, 189, 26, 10, 5);
-      ctx.fill();
-      stroke(ctx);
-    }
-
-    // Head, turned toward the phone
-    const hx = 198;
-    const hy = 104;
-    if (style.headwear === "hijab") {
-      ctx.fillStyle = "#f2a7b8";
-      ctx.beginPath();
-      ctx.moveTo(hx - 58, hy + 70);
-      ctx.quadraticCurveTo(hx - 66, hy - 60, hx + 2, hy - 62);
-      ctx.quadraticCurveTo(hx + 66, hy - 60, hx + 58, hy + 40);
-      ctx.quadraticCurveTo(hx + 40, hy + 86, hx - 58, hy + 70);
-      ctx.fill();
-      stroke(ctx);
-      ctx.fillStyle = skin;
-      ctx.beginPath();
-      ctx.ellipse(hx + 14, hy + 4, 38, 42, 0, 0, Math.PI * 2);
-      ctx.fill();
-      stroke(ctx);
-    } else {
-      dot(ctx, hx - 30, hy + 8, 12, skin);
-      ctx.fillStyle = skin;
-      ctx.beginPath();
-      ctx.ellipse(hx, hy, 50, 50, 0, 0, Math.PI * 2);
-      ctx.fill();
-      stroke(ctx);
-      ctx.save();
-      ctx.translate(hx - 4, hy - 44);
-      ctx.rotate(0.12);
-      ctx.fillStyle = "#2b2b2f";
-      ctx.beginPath();
-      ctx.moveTo(-48, 14);
-      ctx.lineTo(-42, -22);
-      ctx.lineTo(42, -22);
-      ctx.lineTo(48, 14);
-      ctx.closePath();
-      ctx.fill();
-      stroke(ctx);
-      ctx.restore();
-    }
-
-    // Face
-    ctx.fillStyle = "#f4a09a";
+  }
+  // Blouse
+  ctx.fillStyle = "#8fd3c1";
+  ctx.beginPath();
+  ctx.roundRect(100, 162, 120, 140, 34);
+  ctx.fill();
+  stroke(ctx);
+  // Arms bring the phone up to the chest
+  limb(ctx, [[110, 184], [96, 238], [146, 258]], "#8fd3c1", 24);
+  limb(ctx, [[210, 184], [224, 238], [174, 258]], "#8fd3c1", 24);
+  dot(ctx, 146, 256, 13, skin);
+  dot(ctx, 174, 256, 13, skin);
+  // Head with bangs
+  ctx.fillStyle = skin;
+  ctx.beginPath();
+  ctx.ellipse(160, 104, 46, 50, 0, 0, Math.PI * 2);
+  ctx.fill();
+  stroke(ctx);
+  ctx.fillStyle = "#2d211c";
+  ctx.beginPath();
+  ctx.moveTo(112, 104);
+  ctx.quadraticCurveTo(110, 48, 160, 48);
+  ctx.quadraticCurveTo(212, 48, 208, 104);
+  ctx.quadraticCurveTo(190, 76, 150, 80);
+  ctx.quadraticCurveTo(126, 84, 112, 104);
+  ctx.fill();
+  stroke(ctx);
+  dot(ctx, 196, 70, 8, palette.gold);
+  // A wink at the viewer
+  ctx.strokeStyle = palette.outline;
+  ctx.fillStyle = palette.outline;
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.arc(142, 108, 8, Math.PI * 1.1, Math.PI * 1.9);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(178, 106, 5.5, 7.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#f4a09a";
+  for (const x of [134, 188]) {
     ctx.beginPath();
-    ctx.ellipse(hx + 34, hy + 18, 9, 5, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, 124, 9, 5, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = palette.outline;
-    ctx.fillStyle = palette.outline;
-    ctx.lineWidth = 5;
-    if (style.pose === "playing") {
-      // Focused: eyes on the screen, tongue poking out
-      for (const x of [hx + 14, hx + 38]) {
+  }
+  ctx.beginPath();
+  ctx.arc(160, 124, 13, 0.1 * Math.PI, 0.9 * Math.PI);
+  ctx.stroke();
+}
+
+interface Figure {
+  x: number;
+  facing: 1 | -1;
+  outfit: string;
+  lower: "sarong" | "gamis";
+  headwear: "peci" | "hijab";
+}
+
+// An adult in profile, drawn around x = 0 facing right, with the front arm held out.
+function drawFigure(ctx: CanvasRenderingContext2D, figure: Figure) {
+  const skin = palette.skin;
+  ctx.save();
+  ctx.translate(figure.x, 0);
+  ctx.scale(figure.facing, 1);
+  if (figure.lower === "sarong") {
+    for (const x of [-14, 14]) limb(ctx, [[x, 420], [x, 520]], "#2f3d56", 26);
+    for (const x of [-10, 18]) {
+      ctx.fillStyle = "#3a2e28";
+      ctx.beginPath();
+      ctx.ellipse(x + 10, 534, 22, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+      stroke(ctx);
+    }
+    ctx.fillStyle = "#8a5a3c";
+    ctx.beginPath();
+    ctx.roundRect(-42, 320, 84, 120, 14);
+    ctx.fill();
+    stroke(ctx);
+    ctx.fillStyle = "#d9a86b";
+    for (let y = 340; y < 430; y += 22) {
+      for (let x = -30; x < 40; x += 22) {
         ctx.beginPath();
-        ctx.ellipse(x, hy + 2, 5, 7, 0, 0, Math.PI * 2);
+        ctx.arc(x + ((y / 22) % 2) * 10, y, 4, 0, Math.PI * 2);
         ctx.fill();
       }
-      ctx.beginPath();
-      ctx.moveTo(hx + 6, hy - 14);
-      ctx.lineTo(hx + 22, hy - 10);
-      ctx.moveTo(hx + 32, hy - 11);
-      ctx.lineTo(hx + 46, hy - 15);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(hx + 18, hy + 30);
-      ctx.lineTo(hx + 40, hy + 28);
-      ctx.stroke();
-      ctx.fillStyle = "#f07f86";
-      ctx.beginPath();
-      ctx.arc(hx + 32, hy + 31, 7, 0, Math.PI);
-      ctx.fill();
-      stroke(ctx);
-    } else {
-      // Delighted: happy closed eyes, open mouth
-      for (const x of [hx + 4, hx + 30]) {
-        ctx.beginPath();
-        ctx.arc(x, hy + 4, 7, Math.PI * 1.1, Math.PI * 1.9);
-        ctx.stroke();
-      }
-      ctx.fillStyle = "#8f2f2e";
-      ctx.beginPath();
-      ctx.moveTo(hx + 8, hy + 20);
-      ctx.quadraticCurveTo(hx + 20, hy + 46, hx + 34, hy + 20);
-      ctx.closePath();
-      ctx.fill();
-      stroke(ctx);
     }
+  } else {
+    ctx.fillStyle = figure.outfit;
+    ctx.beginPath();
+    ctx.moveTo(-40, 300);
+    ctx.lineTo(40, 300);
+    ctx.lineTo(54, 528);
+    ctx.lineTo(-54, 528);
+    ctx.closePath();
+    ctx.fill();
+    stroke(ctx);
+    ctx.fillStyle = "#3a2e28";
+    ctx.beginPath();
+    ctx.ellipse(20, 536, 24, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+    stroke(ctx);
+  }
+  ctx.fillStyle = figure.outfit;
+  ctx.beginPath();
+  ctx.roundRect(-46, 178, 92, 160, 30);
+  ctx.fill();
+  stroke(ctx);
+  if (figure.lower === "sarong") {
+    ctx.strokeStyle = palette.gold;
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(18, 190);
+    ctx.lineTo(18, 250);
+    ctx.stroke();
+  }
+  limb(ctx, [[12, 204], [44, 262], [96, 262]], figure.outfit, 24);
+  dot(ctx, 98, 262, 13, skin);
+
+  // Head in profile
+  const hx = 6;
+  const hy = 118;
+  if (figure.headwear === "hijab") {
+    ctx.fillStyle = "#efe1c6";
+    ctx.beginPath();
+    ctx.moveTo(-50, 210);
+    ctx.quadraticCurveTo(-64, 60, 6, 58);
+    ctx.quadraticCurveTo(62, 60, 58, 150);
+    ctx.quadraticCurveTo(54, 210, -50, 210);
+    ctx.fill();
+    stroke(ctx);
+    ctx.fillStyle = skin;
+    ctx.beginPath();
+    ctx.ellipse(hx + 16, hy + 6, 30, 38, 0, 0, Math.PI * 2);
+    ctx.fill();
+    stroke(ctx);
+  } else {
+    dot(ctx, hx - 20, hy + 6, 11, skin);
+    ctx.fillStyle = skin;
+    ctx.beginPath();
+    ctx.ellipse(hx, hy, 44, 48, 0, 0, Math.PI * 2);
+    ctx.fill();
+    stroke(ctx);
+    ctx.fillStyle = "#2b2b2f";
+    ctx.beginPath();
+    ctx.moveTo(-42, 96);
+    ctx.lineTo(-36, 62);
+    ctx.lineTo(40, 62);
+    ctx.lineTo(46, 96);
+    ctx.closePath();
+    ctx.fill();
+    stroke(ctx);
+  }
+  // Nose, closed smiling eye, smile
+  ctx.fillStyle = skin;
+  ctx.beginPath();
+  ctx.arc(hx + 44, hy + 10, 7, -Math.PI / 2, Math.PI / 2);
+  ctx.fill();
+  ctx.strokeStyle = palette.outline;
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.arc(hx + 26, hy - 2, 7, Math.PI * 1.1, Math.PI * 1.9);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(hx + 28, hy + 22, 10, 0.1 * Math.PI, 0.7 * Math.PI);
+  ctx.stroke();
+  ctx.fillStyle = "#f4a09a";
+  ctx.beginPath();
+  ctx.ellipse(hx + 18, hy + 16, 8, 5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+// Two relatives shaking hands with the Eid greeting.
+function drawGreeting(ctx: CanvasRenderingContext2D) {
+  drawFigure(ctx, { x: 186, facing: 1, outfit: "#7fb59a", lower: "sarong", headwear: "peci" });
+  drawFigure(ctx, { x: 378, facing: -1, outfit: "#9c3f55", lower: "gamis", headwear: "hijab" });
+  dot(ctx, 282, 262, 15, palette.skin);
+  // Speech bubble
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.roundRect(150, 6, 264, 52, 22);
+  ctx.moveTo(272, 58);
+  ctx.lineTo(282, 78);
+  ctx.lineTo(292, 58);
+  ctx.fill();
+  stroke(ctx);
+  ctx.fillStyle = palette.outline;
+  ctx.font = font(800, 21);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("Mohon maaf lahir batin", 282, 33);
+}
+
+interface KidStyle {
+  outfit: string;
+  legs: string;
+  hair: "peci" | "pigtails" | "short";
+  pose: "dice" | "money" | "back";
+}
+
+// A kid sitting cross-legged on the rug, facing the viewer or turned away.
+function drawSittingKid(style: KidStyle) {
+  return (ctx: CanvasRenderingContext2D) => {
+    const skin = palette.skin;
+    const hairColor = "#2d211c";
+    // Crossed legs
+    ctx.fillStyle = style.legs;
+    ctx.beginPath();
+    ctx.ellipse(130, 262, 92, 28, 0, 0, Math.PI * 2);
+    ctx.fill();
+    stroke(ctx);
+    if (style.pose !== "back") {
+      for (const x of [74, 186]) dot(ctx, x, 268, 13, "#fbf7ef");
+    }
+    // Arms that sit behind the body
+    if (style.pose === "dice") limb(ctx, [[168, 160], [198, 120], [206, 72]], style.outfit, 20);
+    if (style.pose === "back") {
+      limb(ctx, [[90, 160], [70, 214], [86, 238]], style.outfit, 20);
+      limb(ctx, [[170, 160], [190, 214], [174, 238]], style.outfit, 20);
+    }
+    // Body
+    ctx.fillStyle = style.outfit;
+    ctx.beginPath();
+    ctx.roundRect(82, 138, 96, 122, 30);
+    ctx.fill();
+    stroke(ctx);
+    if (style.pose === "dice") {
+      limb(ctx, [[92, 162], [80, 210], [108, 238]], style.outfit, 20);
+      dot(ctx, 110, 238, 11, skin);
+      dot(ctx, 206, 66, 13, skin);
+      ctx.fillStyle = "#fbf8f1";
+      ctx.save();
+      ctx.translate(222, 48);
+      ctx.rotate(0.3);
+      ctx.beginPath();
+      ctx.roundRect(-11, -11, 22, 22, 4);
+      ctx.fill();
+      stroke(ctx);
+      ctx.fillStyle = palette.outline;
+      ctx.beginPath();
+      ctx.arc(0, 0, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    if (style.pose === "money") {
+      // A fan of play money held up proudly
+      for (const [angle, color] of [[-0.5, "#f4a7b9"], [-0.17, "#9ad0f5"], [0.17, "#a8d8a0"], [0.5, "#f5d76e"]] as const) {
+        ctx.save();
+        ctx.translate(130, 214);
+        ctx.rotate(angle);
+        ctx.fillStyle = color;
+        ctx.fillRect(-14, -58, 28, 52);
+        ctx.strokeStyle = palette.outline;
+        ctx.lineWidth = 4;
+        ctx.strokeRect(-14, -58, 28, 52);
+        ctx.restore();
+      }
+      limb(ctx, [[92, 162], [88, 212], [120, 214]], style.outfit, 20);
+      limb(ctx, [[168, 162], [172, 212], [140, 214]], style.outfit, 20);
+      dot(ctx, 122, 214, 11, skin);
+      dot(ctx, 138, 214, 11, skin);
+    }
+
+    // Head
+    if (style.pose === "back") {
+      for (const x of [86, 174]) dot(ctx, x, 96, 10, skin);
+      ctx.fillStyle = style.hair === "peci" ? "#2b2b2f" : hairColor;
+      ctx.beginPath();
+      ctx.ellipse(130, 92, 44, 46, 0, 0, Math.PI * 2);
+      ctx.fill();
+      stroke(ctx);
+      return;
+    }
+    if (style.hair === "pigtails") {
+      for (const x of [80, 180]) dot(ctx, x, 82, 18, hairColor);
+    }
+    ctx.fillStyle = skin;
+    ctx.beginPath();
+    ctx.ellipse(130, 92, 44, 46, 0, 0, Math.PI * 2);
+    ctx.fill();
+    stroke(ctx);
+    ctx.fillStyle = style.hair === "peci" ? "#2b2b2f" : hairColor;
+    ctx.beginPath();
+    if (style.hair === "peci") {
+      ctx.moveTo(90, 70);
+      ctx.lineTo(96, 40);
+      ctx.lineTo(164, 40);
+      ctx.lineTo(170, 70);
+      ctx.closePath();
+    } else {
+      ctx.moveTo(86, 92);
+      ctx.quadraticCurveTo(86, 44, 130, 44);
+      ctx.quadraticCurveTo(174, 44, 174, 92);
+      ctx.quadraticCurveTo(150, 66, 86, 92);
+    }
+    ctx.fill();
+    stroke(ctx);
+    // Excited face
+    ctx.strokeStyle = palette.outline;
+    ctx.lineWidth = 5;
+    for (const x of [114, 146]) {
+      ctx.beginPath();
+      ctx.arc(x, 98, 7, Math.PI * 1.1, Math.PI * 1.9);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#8f2f2e";
+    ctx.beginPath();
+    ctx.moveTo(116, 114);
+    ctx.quadraticCurveTo(130, 138, 144, 114);
+    ctx.closePath();
+    ctx.fill();
+    stroke(ctx);
   };
 }
 
-// What they're playing, shown the way comics do: a thought bubble.
-function drawGameBubble(ctx: CanvasRenderingContext2D) {
-  ctx.fillStyle = "#ffffff";
-  ctx.strokeStyle = palette.outline;
-  ctx.lineWidth = 6;
-  ctx.beginPath();
-  ctx.roundRect(40, 24, 340, 236, 48);
-  ctx.fill();
-  ctx.stroke();
-  for (const [x, y, r] of [[118, 290, 18], [86, 322, 11]]) {
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-  }
-  ctx.save();
-  ctx.beginPath();
-  ctx.roundRect(66, 48, 288, 188, 22);
-  ctx.clip();
-  ctx.translate(66, 48);
-  drawMiniBoard(ctx, 288, 188);
-  ctx.restore();
-  // A pair of dice tumbling out of the corner
-  for (const [x, y, angle, pips] of [[330, 214, 0.3, 5], [366, 182, -0.25, 3]] as const) {
+// A classic paper property-trading board, without any brand.
+function paperBoardFace() {
+  return canvasTexture(512, 512, (ctx) => {
+    ctx.fillStyle = "#d7ecd9";
+    ctx.fillRect(0, 0, 512, 512);
+    const groups = ["#8a5a3c", "#8fd3f4", "#d9468f", "#f59e0b", "#e5484d", "#f5d90a", "#30a46c", "#3e63dd"];
+    const cells = 11;
+    const cell = 512 / cells;
+    for (let i = 0; i < cells; i++) {
+      for (const [col, row, side] of [[i, 0, 0], [i, cells - 1, 2], [0, i, 3], [cells - 1, i, 1]] as const) {
+        const x = col * cell;
+        const y = row * cell;
+        ctx.fillStyle = "#fbf8ef";
+        ctx.fillRect(x + 1, y + 1, cell - 2, cell - 2);
+        if (i === 0 || i === cells - 1 || (i + side) % 3 === 0) continue;
+        ctx.fillStyle = groups[(Math.floor(i / 3) + side * 2) % groups.length];
+        if (side === 0) ctx.fillRect(x + 1, y + cell - 12, cell - 2, 11);
+        if (side === 2) ctx.fillRect(x + 1, y + 1, cell - 2, 11);
+        if (side === 3) ctx.fillRect(x + cell - 12, y + 1, 11, cell - 2);
+        if (side === 1) ctx.fillRect(x + 1, y + 1, 11, cell - 2);
+      }
+    }
+    // Card piles in the middle
+    for (const [x, y, color] of [[170, 170, "#f59e0b"], [290, 290, "#3e63dd"]] as const) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(-Math.PI / 4);
+      ctx.fillStyle = color;
+      ctx.fillRect(-36, -22, 72, 44);
+      ctx.restore();
+    }
+    paperGrain(ctx, 512, 512, 0.06);
+  });
+}
+
+function phoneScreen() {
+  return canvasTexture(300, 560, (ctx) => {
+    const sky = ctx.createLinearGradient(0, 0, 0, 560);
+    sky.addColorStop(0, "#f05d3b");
+    sky.addColorStop(1, "#f58a52");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, 300, 560);
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = font(900, 44);
+    ctx.fillText("ShopeePoly", 150, 80);
     ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(angle);
-    ctx.fillStyle = "#fbf8f1";
+    ctx.translate(18, 140);
+    drawMiniBoard(ctx, 264, 264);
+    ctx.restore();
+    ctx.fillStyle = "#ffffff";
     ctx.beginPath();
-    ctx.roundRect(-20, -20, 40, 40, 8);
+    ctx.roundRect(70, 446, 160, 60, 30);
     ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = palette.outline;
-    const spots = pips === 5 ? [[-9, -9], [9, -9], [0, 0], [-9, 9], [9, 9]] : [[-9, -9], [0, 0], [9, 9]];
-    for (const [px, py] of spots) {
+    ctx.fillStyle = "#ee4d2d";
+    for (const [x, y] of [[132, 466], [150, 476], [168, 486]]) {
       ctx.beginPath();
-      ctx.arc(px, py, 3.6, 0, Math.PI * 2);
+      ctx.arc(x, y, 6, 0, Math.PI * 2);
       ctx.fill();
     }
-    ctx.restore();
-  }
+  });
 }
 
 // Mother at the stove, seen from behind
@@ -653,9 +851,9 @@ function hangingKetupat(ctx: CanvasRenderingContext2D) {
 
 export interface LebaranRoom {
   group: THREE.Group;
-  // The thought bubble showing their game; peeking dives into it.
-  game: THREE.Object3D;
-  gameHit: THREE.Object3D;
+  // The phone showing ShopeePoly; peeking dives into it.
+  phone: THREE.Object3D;
+  phoneHit: THREE.Object3D;
 }
 
 export function buildRoom(): LebaranRoom {
@@ -687,38 +885,71 @@ export function buildRoom(): LebaranRoom {
   backWall.position.set(WALL_THICKNESS / 2, FLOOR_TOP + WALL_HEIGHT / 2, -ROOM / 2 + WALL_THICKNESS / 2);
   group.add(leftWall, backWall);
 
-  // Rug and low table
-  const rug = box(2.8, 0.04, 3.8, [mat("#b94a3c"), mat("#b94a3c"), new THREE.MeshStandardMaterial({ map: rugFace(), roughness: 1 }), mat("#b94a3c"), mat("#b94a3c"), mat("#b94a3c")], 0.015);
-  rug.position.set(-1.9, FLOOR_TOP + 0.02, -0.85);
+  const wood = mat("#a8743f", 0.7);
+
+  // The kids' corner: a rug with a paper board game, mid-turn
+  const playX = 0.9;
+  const playZ = 1.5;
+  const rug = box(3.2, 0.04, 3.2, [mat("#b94a3c"), mat("#b94a3c"), new THREE.MeshStandardMaterial({ map: rugFace(), roughness: 1 }), mat("#b94a3c"), mat("#b94a3c"), mat("#b94a3c")], 0.015);
+  rug.position.set(playX, FLOOR_TOP + 0.02, playZ);
   rug.castShadow = false;
   group.add(rug);
-
-  const wood = mat("#a8743f", 0.7);
-  const tableTop = box(1.15, 0.1, 1.9, wood);
-  tableTop.position.set(-1.9, FLOOR_TOP + 0.6, -0.85);
-  group.add(tableTop);
-  for (const [dx, dz] of [[-0.45, -0.8], [0.45, -0.8], [-0.45, 0.8], [0.45, 0.8]]) {
-    const leg = box(0.1, 0.55, 0.1, wood, 0.02);
-    leg.position.set(-1.9 + dx, FLOOR_TOP + 0.28, -0.85 + dz);
-    group.add(leg);
+  const rugTop = FLOOR_TOP + 0.04;
+  const paperBoard = box(1.7, 0.04, 1.7, [mat("#fbf8ef"), mat("#fbf8ef"), new THREE.MeshStandardMaterial({ map: paperBoardFace(), roughness: 0.85 }), mat("#fbf8ef"), mat("#fbf8ef"), mat("#fbf8ef")], 0.01);
+  paperBoard.position.set(playX, rugTop + 0.02, playZ);
+  paperBoard.rotation.y = 0.12;
+  group.add(paperBoard);
+  const boardTop = rugTop + 0.04;
+  for (const [dx, dz, hotel] of [[-0.62, -0.3, false], [-0.62, -0.15, false], [0.3, -0.66, true], [0.66, 0.4, false], [-0.2, 0.66, true]] as const) {
+    const piece = shadows(new THREE.Mesh(new THREE.BoxGeometry(hotel ? 0.16 : 0.09, 0.08, 0.09), mat(hotel ? "#e5484d" : "#30a46c", 0.6)));
+    piece.position.set(playX + dx, boardTop + 0.04, playZ + dz);
+    group.add(piece);
   }
-  // Toples of nastar and a glass of sirup
-  const tableY = FLOOR_TOP + 0.65;
-  for (const dz of [-0.45, 0.15]) {
+  for (const [dx, dz, angle] of [[0.15, 0.05, 0.4], [-0.1, 0.25, 1.1]] as const) {
+    const die = shadows(new THREE.Mesh(new RoundedBoxGeometry(0.12, 0.12, 0.12, 2, 0.02), mat("#fbf8f1", 0.5)));
+    die.position.set(playX + dx, boardTop + 0.06, playZ + dz);
+    die.rotation.y = angle;
+    group.add(die);
+  }
+  for (const [dx, dz, color] of [[1.05, -0.2, "#f4a7b9"], [1.0, 0.25, "#9ad0f5"], [-1.0, 0.6, "#a8d8a0"]] as const) {
+    const money = shadows(new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.05, 0.16), mat(color, 0.9)));
+    money.position.set(playX + dx, rugTop + 0.025, playZ + dz);
+    money.rotation.y = 0.3;
+    group.add(money);
+  }
+  // Toples of nastar on the rug
+  for (const [dx, dz] of [[-1.15, 1.0], [-0.8, 1.25]] as const) {
     const cookies = shadows(new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.2, 20), mat("#e9a93a", 0.6)));
-    cookies.position.set(-1.9, tableY + 0.11, -0.85 + dz);
+    cookies.position.set(playX + dx, rugTop + 0.11, playZ + dz);
     const glass = new THREE.Mesh(
       new THREE.CylinderGeometry(0.18, 0.18, 0.32, 24),
       new THREE.MeshStandardMaterial({ color: "#dff1f2", transparent: true, opacity: 0.45, roughness: 0.15 }),
     );
-    glass.position.set(-1.9, tableY + 0.16, -0.85 + dz);
+    glass.position.set(playX + dx, rugTop + 0.16, playZ + dz);
     const lid = shadows(new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.07, 24), mat("#c0392b", 0.5)));
-    lid.position.set(-1.9, tableY + 0.35, -0.85 + dz);
+    lid.position.set(playX + dx, rugTop + 0.35, playZ + dz);
     group.add(cookies, glass, lid);
   }
-  const sirup = shadows(new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.3, 16), mat("#e5484d", 0.3)));
-  sirup.position.set(-1.75, tableY + 0.15, -0.85 + 0.7);
-  group.add(sirup);
+  const kidHeight = 1.3;
+  const kidWidth = kidHeight * (260 / 300);
+  const kidsAround: [number, number, KidStyle][] = [
+    [-0.85, -0.85, { outfit: "#fbf7ef", legs: "#3e6e8e", hair: "peci", pose: "dice" }],
+    [1.0, -0.95, { outfit: "#f4c2cf", legs: "#c9a3d9", hair: "pigtails", pose: "money" }],
+    [0.95, 0.95, { outfit: "#f5d76e", legs: "#5b6b8a", hair: "short", pose: "back" }],
+  ];
+  for (const [dx, dz, style] of kidsAround) {
+    const kid = standee(cutout(260, 300, drawSittingKid(style)), kidWidth, kidHeight);
+    kid.position.set(playX + dx, rugTop - kidHeight * 0.04, playZ + dz);
+    kid.rotation.y = facing;
+    group.add(kid);
+  }
+
+  // Relatives exchanging the Eid greeting under the banner
+  const greetingHeight = 2.9;
+  const greeting = standee(cutout(560, 560, drawGreeting), greetingHeight, greetingHeight);
+  greeting.position.set(-1.7, FLOOR_TOP, INNER + 1.4);
+  greeting.rotation.y = facing;
+  group.add(greeting);
 
   // Sofa against the left wall
   const sofa = mat(palette.sofa);
@@ -745,35 +976,38 @@ export function buildRoom(): LebaranRoom {
   }
   const seatTop = seatBottom + 0.72;
 
-  // The kids, turned toward each other over the phone
-  const playerHeight = 2.4;
-  const playerWidth = playerHeight * (PLAYER_WIDTH / PLAYER_HEIGHT);
-  // Higher z is further left on screen: the brother plays on the left, his sister cheers on the right.
-  const players = [
-    { z: sofaZ + 0.6, style: { outfit: "#fbf7ef", legs: "#3e6e8e", headwear: "peci", pose: "playing" } as PlayerStyle, mirrored: false },
-    { z: sofaZ - 0.6, style: { outfit: "#f4c2cf", legs: "#f4c2cf", headwear: "hijab", pose: "cheering" } as PlayerStyle, mirrored: true },
-  ];
-  for (const { z, style, mirrored } of players) {
-    const player = standee(cutout(PLAYER_WIDTH, PLAYER_HEIGHT, drawPlayer(style, mirrored)), playerWidth, playerHeight);
-    // The seat line sits at ~36% of the drawing's height; perch on the cushion's front edge.
-    player.position.set(sofaX + 0.62, seatTop - playerHeight * 0.36 + 0.03, z);
-    player.rotation.y = facing;
-    group.add(player);
-  }
+  // A young woman on the sofa, holding ShopeePoly up for the viewer
+  const girlHeight = 2.3;
+  const girlZ = sofaZ + 0.2;
+  const girl = standee(cutout(GIRL_WIDTH, GIRL_HEIGHT, drawPhoneGirl), girlHeight * (GIRL_WIDTH / GIRL_HEIGHT), girlHeight);
+  // The seat line sits at ~38% of the drawing's height.
+  const girlBase = seatTop - girlHeight * 0.38;
+  girl.position.set(sofaX + 0.62, girlBase, girlZ);
+  girl.rotation.y = facing;
+  group.add(girl);
 
-  const bubbleHeight = 1.8;
-  const game = standee(cutout(420, 340, drawGameBubble), bubbleHeight * (420 / 340), bubbleHeight);
-  game.position.set(sofaX + 0.8, seatTop + 1.7, sofaZ - 0.2);
-  game.rotation.y = facing;
-  group.add(game);
-  // A generous invisible target around the bubble and the kids so the game is easy to open.
-  const gameHit = new THREE.Mesh(
-    new THREE.BoxGeometry(1.6, 3.8, 2.8),
+  const toViewer = new THREE.Vector3(1, 0, 1).normalize();
+  const phone = new THREE.Group();
+  const phoneBody = box(0.52, 0.96, 0.05, mat("#2b2b30", 0.35), 0.06);
+  const screen = phoneScreen();
+  const phoneScreenMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.46, 0.86),
+    new THREE.MeshStandardMaterial({ map: screen, emissive: "#ffffff", emissiveMap: screen, emissiveIntensity: 0.5, roughness: 0.3 }),
+  );
+  phoneScreenMesh.position.z = 0.027;
+  phone.add(phoneBody, phoneScreenMesh);
+  // Hands are at ~47% of her height; the phone sits just in front of them.
+  phone.position.set(sofaX + 0.62, girlBase + girlHeight * 0.5, girlZ).addScaledVector(toViewer, 0.3);
+  phone.rotation.set(-0.2, facing, 0, "YXZ");
+  group.add(phone);
+  // A generous invisible target around the phone so it's easy to open.
+  const phoneHit = new THREE.Mesh(
+    new THREE.BoxGeometry(1.1, 1.5, 0.7),
     new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false }),
   );
-  gameHit.position.set(sofaX + 0.7, seatTop + 1.3, sofaZ);
-  gameHit.rotation.y = facing;
-  group.add(gameHit);
+  phoneHit.position.copy(phone.position);
+  phoneHit.rotation.y = facing;
+  group.add(phoneHit);
 
   // Hanging ketupat over the sofa
   for (const [z, drop] of [[1.3, 0.9], [0.1, 0.6], [-1.1, 1.05], [-2.4, 0.7], [-3.6, 0.95]] as const) {
@@ -788,13 +1022,13 @@ export function buildRoom(): LebaranRoom {
 
   // A sleeping cat on a floor cushion
   const cushion = box(1.1, 0.24, 1.1, mat("#3e8e5e"), 0.1);
-  cushion.position.set(0.6, FLOOR_TOP + 0.12, 1.9);
+  cushion.position.set(-2.5, FLOOR_TOP + 0.12, 2.8);
   cushion.rotation.y = 0.3;
   const piping = box(1.16, 0.05, 1.16, mat(palette.gold), 0.04);
-  piping.position.set(0.6, FLOOR_TOP + 0.12, 1.9);
+  piping.position.set(-2.5, FLOOR_TOP + 0.12, 2.8);
   piping.rotation.y = 0.3;
   const cat = standee(cutout(300, 190, drawCat), 1.05, 0.66);
-  cat.position.set(0.6, FLOOR_TOP + 0.2, 1.9);
+  cat.position.set(-2.5, FLOOR_TOP + 0.2, 2.8);
   cat.rotation.y = facing;
   group.add(cushion, piping, cat);
 
@@ -864,5 +1098,5 @@ export function buildRoom(): LebaranRoom {
   mother.rotation.y = facing;
   group.add(mother);
 
-  return { group, game, gameHit };
+  return { group, phone, phoneHit };
 }

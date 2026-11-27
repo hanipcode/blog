@@ -3,8 +3,8 @@ import { easeInOut, type Animate, type Theme } from "./diorama-kit";
 import { buildRoom } from "./lebaran-room";
 import { buildBoard } from "./shopee-poly-board";
 
-// The ShopeePoly showcase: a Lebaran living room where two kids play the game
-// on a phone. Peeking at their game dives into the playable board.
+// The ShopeePoly showcase: a Lebaran living room where a young woman holds the
+// game up on her phone. Peeking at the phone dives into the playable board.
 
 export type ShowcaseMode = "room" | "game";
 
@@ -114,17 +114,16 @@ export function mountShopeePoly(canvas: HTMLCanvasElement, options: Options): Sh
   async function peek() {
     if (mode === "game" || transitioning) return;
     transitioning = true;
-    // Dive into the thought bubble, then cut to the board as if we fell into their game.
-    const bubble = new THREE.Vector3();
-    room.game.getWorldPosition(bubble);
-    bubble.y += 0.75;
+    // Dive into the phone, then cut to the board as if we fell into the screen.
+    const phone = new THREE.Vector3();
+    room.phone.getWorldPosition(phone);
     const fromPosition = camera.position.clone();
     const fromTarget = lookTarget.clone();
-    const toPosition = bubble.clone().add(new THREE.Vector3(1.4, 2.2, 1.4));
+    const toPosition = phone.clone().add(new THREE.Vector3(1.1, 0.5, 1.1));
     await animate(700, (t) => {
       const eased = easeInOut(t);
       camera.position.lerpVectors(fromPosition, toPosition, eased);
-      lookTarget.lerpVectors(fromTarget, bubble, eased);
+      lookTarget.lerpVectors(fromTarget, phone, eased);
       camera.lookAt(lookTarget);
     });
     await fade(0);
@@ -159,12 +158,12 @@ export function mountShopeePoly(canvas: HTMLCanvasElement, options: Options): Sh
     return values;
   }
 
-  // Picking: the kids and their game bubble in the room, the dice or Choki on the board.
+  // Picking: the phone in the room, the dice or Choki on the board.
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   const hit = () => {
     raycaster.setFromCamera(pointer, camera);
-    const targets = mode === "room" ? [room.gameHit] : board.pickables;
+    const targets = mode === "room" ? [room.phoneHit] : board.pickables;
     return raycaster.intersectObjects(targets, true).length > 0;
   };
   const onPointerMove = (event: PointerEvent) => {
