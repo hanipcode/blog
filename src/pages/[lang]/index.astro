@@ -30,6 +30,8 @@ const reachLinks = {
 ---
 
 <BaseLayout title={profile.metaTitle} description={profile.metaDescription} {locale} {alternateUrl}>
+  <ProjectShowcases {locale} />
+
   <section class="intro" id="profile">
     <p class="intro-lead">{profile.hero.introduction}</p>
     <p>
@@ -46,7 +48,6 @@ const reachLinks = {
     </p>
   </section>
 
-  <ProjectShowcases {locale} />
 
   <section class="section" id="work" aria-labelledby="work-title">
     <h2 class="section-label" id="work-title">{profile.work.eyebrow}</h2>

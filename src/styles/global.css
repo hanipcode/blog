@@ -263,27 +263,54 @@ input {
   opacity: 0.7;
 }
 
+/* The project gallery is the landing hero: it fills the viewport under the header.
+   Every project gets the same stage height, so the thumbnails never move. */
 .showcase {
-  --showcase-width: min(100vw - 2rem, 60rem);
+  --showcase-width: min(100vw - 2rem, 64rem);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
   width: var(--showcase-width);
-  margin: 3rem 0 0 calc((100% - var(--showcase-width)) / 2);
+  height: calc(100svh - var(--hero-top, 12rem) - 1rem);
+  min-height: 30rem;
+  margin-left: calc((100% - var(--showcase-width)) / 2);
+  transform-origin: 50% 0;
+}
+
+.showcase-tabpanel {
+  display: grid;
+  grid-area: 1 / 1;
+  align-items: center;
+  min-height: 0;
+}
+
+.showcase-tabpanel[hidden] {
+  display: none;
+}
+
+.showcase-panel {
+  height: 100%;
+  max-height: 38rem;
+  min-height: 0;
 }
 
 .showcase-stage {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 15rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr);
   align-items: center;
+  height: 100%;
   gap: 2.5rem;
 }
 
 .showcase-diorama {
-  aspect-ratio: 5 / 4;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
 }
 
-/* Torn two-room dioramas are wide; a wider canvas drops the empty bands above and below. */
-[data-showcase="hlwint"] .showcase-diorama,
-[data-showcase="midtrans"] .showcase-diorama {
-  aspect-ratio: 16 / 10;
+/* "~" not "+": Astro puts the gallery's <script> between it and the intro. */
+.showcase ~ .intro {
+  margin-top: 3.5rem;
 }
 
 .showcase-canvas {
@@ -306,6 +333,9 @@ input {
 /* Phone mockup: frame, dynamic island, and the game's orange screen */
 .showcase-phone {
   position: relative;
+  height: 100%;
+  max-height: 34rem;
+  width: auto;
   aspect-ratio: 9 / 19;
   padding: 0.6rem;
   border-radius: 2.75rem;
@@ -1004,7 +1034,6 @@ input {
 
 [data-showcase="xenith"] .showcase-diorama {
   position: relative;
-  aspect-ratio: 16 / 9;
   container-type: inline-size;
 }
 
@@ -1072,9 +1101,15 @@ input {
   }
 }
 
+.showcase-captions {
+  display: grid;
+  margin-top: 0.75rem;
+}
+
 .showcase-caption {
+  grid-area: 1 / 1;
   max-width: 36rem;
-  margin: 1rem auto 0;
+  margin: 0 auto;
   color: var(--muted);
   font-size: 0.875rem;
   text-align: center;
@@ -1085,6 +1120,12 @@ input {
   color: var(--ink);
 }
 
+/* Hidden captions still take up room, so the block is as tall as the longest one. */
+.showcase-caption[hidden] {
+  display: block;
+  visibility: hidden;
+}
+
 .showcase-meta::before {
   content: "·";
   display: inline-block;
@@ -1093,26 +1134,24 @@ input {
 }
 
 @media (max-width: 44rem) {
-  .showcase-stage {
+  /* A phone screen has no room for a second column in the hero: just the room. */
+  .showcase-stage,
+  [data-showcase] .showcase-stage {
     grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
-    gap: 1.5rem;
+    grid-template-rows: minmax(0, 1fr);
   }
 
   .showcase-diorama {
     width: 100%;
   }
 
-  .showcase-phone {
-    width: min(13.5rem, 62vw);
+  .showcase-phone,
+  .mt-migration {
+    display: none;
   }
 
-  [data-showcase] .showcase-stage {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  [data-showcase="xenith"] .showcase-diorama {
-    aspect-ratio: 4 / 3;
+  .showcase-caption {
+    font-size: 0.8125rem;
   }
 
   .mt-migration {
