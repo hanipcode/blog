@@ -48,41 +48,6 @@ const reachLinks = {
     </p>
   </section>
 
-
-  <section class="section" id="work" aria-labelledby="work-title">
-    <h2 class="section-label" id="work-title">{profile.work.eyebrow}</h2>
-    <ul class="entries">
-      {profile.caseStudies.map((study) => (
-        <li>
-          <details class="entry">
-            <summary>
-              <span class="entry-title">{study.company} <span class="muted">{study.role}</span></span>
-              <span class="entry-text">{study.title}</span>
-            </summary>
-            <div class="entry-body">
-              <p>{study.summary}</p>
-              <dl class="entry-details">
-                <div>
-                  <dt>{profile.work.problem}</dt>
-                  <dd>{study.problem}</dd>
-                </div>
-                <div>
-                  <dt>{profile.work.response}</dt>
-                  <dd>{study.response}</dd>
-                </div>
-                <div>
-                  <dt>{profile.work.result}</dt>
-                  <dd>{study.result}</dd>
-                </div>
-              </dl>
-              <p class="entry-tags" aria-label={profile.work.tagsLabel}>{study.tags.join(' · ')}</p>
-            </div>
-          </details>
-        </li>
-      ))}
-    </ul>
-  </section>
-
   <section class="section" id="consulting" aria-labelledby="consulting-title">
     <h2 class="section-label" id="consulting-title">{profile.consulting.eyebrow}</h2>
     <ul class="entries">

@@ -87,59 +87,6 @@ export const profileByLocale = {
         gameLabel: "A toy ShopeePoly board with Choki the chicken, the THR box, and two dice",
       },
     },
-    work: {
-      eyebrow: "Selected work",
-      problem: "What was needed",
-      response: "What I changed",
-      result: "What improved",
-      tagsLabel: "Technologies and disciplines",
-    },
-    caseStudies: [
-      {
-        company: "Xenith",
-        role: "Lead Frontend Engineer",
-        title:
-          "Building delightful products for merchants, their users, and the people managing the platform.",
-        summary:
-          "Joined as the founding engineer, shaping a foundation that scaled across three products while growing the team and building a strong engineering culture.",
-        problem:
-          "Two dashboards and one end-user product needed a consistent experience, shared frontend standards, and reliable releases as the platform grew.",
-        response:
-          "Built Xenith UI, the frontend monorepo, engineering standards, and CI/CD; managed frontend delivery through S3, CloudFront, and Route53; and added Node.js BFF APIs.",
-        result:
-          "Three products now share the same design system, monorepo, standards, and release foundations, giving engineers one place to maintain the frontend platform.",
-        tags: ["Design system", "Monorepo", "Node.js BFF", "CloudFront"],
-      },
-      {
-        company: "Shopee Games",
-        role: "Expert Engineer / Team Lead",
-        title:
-          "Keeping a regional game platform fast for one million daily users.",
-        summary:
-          "Led five engineers building and operating a React-based Monopoly game across independently released regions.",
-        problem:
-          "Players across regions needed different campaigns and game versions, while active campaigns had to keep running during new releases.",
-        response:
-          "Led five engineers and built the frontend multiversion library and Webpack foundation so regions could release independently with lighter bundles.",
-        result:
-          "Supported one million daily users at peak, reduced bundle size by 40 percent, and reduced deployments blocked by active campaigns by 50 percent.",
-        tags: ["React", "Webpack", "Delivery systems", "Leadership"],
-      },
-      {
-        company: "Gojek / Midtrans",
-        role: "Senior Frontend Engineer",
-        title: "Making \"moving fast without breaking things\" happen.",
-        summary:
-          "Helped move a mature Rails merchant dashboard toward React while merchants and the product team continued using the existing application.",
-        problem:
-          "Merchants still depended on the Rails product while the team needed a safer path to modern React interfaces and better frontend development workflows.",
-        response:
-          "Built bridge components for React inside Rails, contributed Asphalt design-system components, replaced CRA with custom Webpack, improved CI/CD, and guided frontend testing practices.",
-        result:
-          "The team could introduce React incrementally without disrupting merchant workflows or stopping feature delivery in the existing product.",
-        tags: ["React", "Rails", "Webpack", "Design system"],
-      },
-    ],
     consulting: {
       eyebrow: "Consulting",
       items: [
@@ -304,59 +251,6 @@ export const profileByLocale = {
         gameLabel: "Papan ShopeePoly mainan dengan Choki si ayam, Kotak THR, dan dua dadu",
       },
     },
-    work: {
-      eyebrow: "Karya pilihan",
-      problem: "Yang dibutuhkan",
-      response: "Yang saya ubah",
-      result: "Yang membaik",
-      tagsLabel: "Teknologi dan disiplin",
-    },
-    caseStudies: [
-      {
-        company: "Xenith",
-        role: "Lead Frontend Engineer",
-        title:
-          "Membangun produk yang menyenangkan bagi merchant, pengguna mereka, dan orang-orang yang mengelola platform.",
-        summary:
-          "Bergabung sebagai founding engineer, membentuk fondasi yang berkembang untuk tiga produk sekaligus menumbuhkan tim dan membangun budaya engineering yang kuat.",
-        problem:
-          "Dua dashboard dan satu produk end-user membutuhkan pengalaman yang konsisten, standar frontend bersama, dan proses rilis yang andal seiring pertumbuhan platform.",
-        response:
-          "Membangun Xenith UI, monorepo frontend, standar engineering, dan CI/CD; mengelola delivery frontend melalui S3, CloudFront, dan Route53; serta menambahkan BFF API dengan Node.js.",
-        result:
-          "Tiga produk kini memakai design system, monorepo, standar, dan fondasi rilis yang sama sehingga engineer memiliki satu tempat untuk memelihara platform frontend.",
-        tags: ["Design system", "Monorepo", "BFF Node.js", "CloudFront"],
-      },
-      {
-        company: "Shopee Games",
-        role: "Expert Engineer / Team Lead",
-        title:
-          "Menjaga platform game regional tetap cepat untuk satu juta pengguna harian.",
-        summary:
-          "Memimpin lima engineer yang membangun dan mengoperasikan game Monopoly berbasis React di berbagai region.",
-        problem:
-          "Pemain di setiap region membutuhkan campaign dan versi game yang berbeda, sementara campaign aktif harus tetap berjalan selama rilis baru.",
-        response:
-          "Memimpin lima engineer serta membangun library multiversi frontend dan fondasi Webpack agar setiap region dapat merilis secara mandiri dengan bundle yang lebih ringan.",
-        result:
-          "Mendukung satu juta pengguna harian di puncak, mengurangi ukuran bundle sebesar 40 persen, dan mengurangi deployment yang terhambat campaign aktif sebesar 50 persen.",
-        tags: ["React", "Webpack", "Sistem delivery", "Leadership"],
-      },
-      {
-        company: "Gojek / Midtrans",
-        role: "Senior Frontend Engineer",
-        title: "Mewujudkan prinsip \"bergerak cepat tanpa merusak banyak hal\".",
-        summary:
-          "Membantu mengalihkan dashboard merchant Rails yang matang menuju React sementara merchant dan tim produk tetap menggunakan aplikasi yang ada.",
-        problem:
-          "Merchant masih bergantung pada produk Rails sementara tim membutuhkan jalur yang aman menuju antarmuka React dan workflow pengembangan frontend yang lebih baik.",
-        response:
-          "Membangun komponen jembatan React di dalam Rails, berkontribusi pada komponen Asphalt, mengganti CRA dengan Webpack khusus, memperbaiki CI/CD, dan membimbing praktik testing frontend.",
-        result:
-          "Tim dapat memperkenalkan React secara bertahap tanpa mengganggu workflow merchant atau menghentikan delivery fitur pada produk yang ada.",
-        tags: ["React", "Rails", "Webpack", "Design system"],
-      },
-    ],
     consulting: {
       eyebrow: "Konsultasi",
       items: [
