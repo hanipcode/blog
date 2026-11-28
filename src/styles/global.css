@@ -330,6 +330,11 @@ a.intro-brand:hover .intro-brand-name {
   grid-area: 1 / 1;
   align-items: center;
   min-height: 0;
+  /* A panel's contents (loaded or not) can never resize its slot, so switching
+     projects can't move the thumbnails. */
+  contain: size layout;
+  overflow: clip;
+  overflow-clip-margin: 2rem;
 }
 
 .showcase-tabpanel[hidden] {
@@ -1309,6 +1314,23 @@ a.intro-brand:hover .intro-brand-name {
 }
 
 @media (max-width: 44rem) {
+  /* Mobile: the stage is room-shaped rather than viewport-tall, so the room fills it
+     and the thumbnails and caption sit close beneath, with breathing room below. */
+  .showcase {
+    grid-template-rows: auto auto auto;
+    height: auto;
+    min-height: 0;
+    padding-bottom: 2.5rem;
+  }
+
+  .showcase-tabpanel {
+    aspect-ratio: 5 / 4;
+  }
+
+  .showcase ~ .intro {
+    margin-top: 0.5rem;
+  }
+
   /* A phone screen has no room for a second column in the hero: just the room. */
   .showcase-stage,
   [data-showcase] .showcase-stage {
