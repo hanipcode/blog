@@ -1,7 +1,7 @@
 import type { APIRoute, GetStaticPaths } from "astro";
 import { getCollection, type CollectionEntry } from "astro:content";
 import { getPostSlug, isVisiblePost } from "@lib/i18n";
-import { generateOgImage } from "@lib/og";
+import { generatePostOgImage } from "@lib/og";
 
 interface Props {
   post: CollectionEntry<"posts">;
@@ -18,12 +18,12 @@ export const getStaticPaths = (async () => {
 
 export const GET: APIRoute<Props> = async ({ props }) => {
   const { post } = props;
-  const image = await generateOgImage({
+  const image = await generatePostOgImage({
     title: post.data.title,
     description: post.data.description,
-    eyebrow: post.data.locale === "en" ? "Writing" : "Tulisan",
+    publishedAt: post.data.publishedAt,
+    locale: post.data.locale,
     tags: post.data.tags,
-    variant: "post",
   });
 
   return new Response(new Uint8Array(image), {

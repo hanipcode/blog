@@ -1,6 +1,5 @@
 import type { APIRoute, GetStaticPaths } from "astro";
-import { profileByLocale } from "@data/profile";
-import { generateOgImage } from "@lib/og";
+import { generateHomeOgImage } from "@lib/og";
 import { locales, type Locale } from "@lib/i18n";
 
 export const getStaticPaths = (() =>
@@ -10,17 +9,7 @@ export const getStaticPaths = (() =>
   }))) satisfies GetStaticPaths;
 
 export const GET: APIRoute<{ lang: Locale }> = async ({ props }) => {
-  const profile = profileByLocale[props.lang];
-  const image = await generateOgImage({
-    title: profile.hero.headline,
-    description: profile.hero.introduction,
-    eyebrow: `${profile.role} / Jakarta`,
-    tags:
-      props.lang === "en"
-        ? ["Frontend", "Backend", "Leadership"]
-        : ["Frontend", "Backend", "Leadership"],
-    variant: "home",
-  });
+  const image = await generateHomeOgImage(props.lang);
 
   return new Response(new Uint8Array(image), {
     headers: {

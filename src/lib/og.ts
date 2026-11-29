@@ -1,122 +1,234 @@
+import { readFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { join } from "node:path";
+import { createElement, type CSSProperties, type ReactNode } from "react";
+import satori, { type Font } from "satori";
 import sharp from "sharp";
+import { identity, profileByLocale } from "@data/profile";
+import { formatDate, type Locale } from "@lib/i18n";
 
 const WIDTH = 1200;
 const HEIGHT = 630;
+const INSET = 88;
 
-interface OgImageOptions {
+// Light theme tokens from src/styles/global.css. The cards mirror the page: Inter
+// at 400/500, ink for names, muted for everything else, dashed name underlines.
+const colors = {
+  paper: "#fcfcfc",
+  ink: "#171717",
+  muted: "#6b6b6b",
+  dash: "rgba(23, 23, 23, 0.4)",
+} as const;
+
+const require = createRequire(import.meta.url);
+
+async function loadFont(weight: 400 | 500): Promise<Font> {
+  const file = `@fontsource/inter/files/inter-latin-${weight}-normal.woff`;
+  return {
+    name: "Inter",
+    data: await readFile(require.resolve(file)),
+    weight,
+    style: "normal",
+  };
+}
+
+async function loadBrandMark(file: string): Promise<string> {
+  // Resolved from the project root: this module is bundled into dist at build time.
+  const svg = await readFile(join(process.cwd(), "public/brand", file));
+  return `data:image/svg+xml;base64,${svg.toString("base64")}`;
+}
+
+let assetsPromise:
+  | Promise<{ fonts: Font[]; marks: Record<string, string> }>
+  | undefined;
+
+function loadAssets() {
+  assetsPromise ??= (async () => ({
+    fonts: await Promise.all([loadFont(400), loadFont(500)]),
+    marks: {
+      Xenith: await loadBrandMark("xenith-mark.svg"),
+      Supernala: await loadBrandMark("supernala-mark.svg"),
+    },
+  }))();
+  return assetsPromise;
+}
+
+function box(style: CSSProperties, ...children: ReactNode[]) {
+  return createElement("div", { style: { display: "flex", ...style } }, ...children);
+}
+
+// Native dashed borders are short and dense; the site draws longer dashes as a
+// repeating background, so the card does the same. Every word gets the same bottom
+// padding so underlined names sit on the same baseline as plain words.
+function word(text: string, fontSize: number, underline = false) {
+  const dash = Math.round(fontSize * 0.55);
+  return box(
+    {
+      paddingBottom: Math.round(fontSize * 0.12),
+      ...(underline && {
+        color: colors.ink,
+        backgroundImage: `linear-gradient(to right, ${colors.dash} 55%, transparent 55%)`,
+        backgroundSize: `${dash}px 2px`,
+        backgroundPosition: "left bottom",
+        backgroundRepeat: "repeat-x",
+      }),
+    },
+    text,
+  );
+}
+
+function header(locale: Locale, fontSize: number) {
+  return box(
+    { justifyContent: "space-between", fontSize, lineHeight: 1.35 },
+    box(
+      { flexDirection: "column" },
+      box({ color: colors.ink, fontWeight: 500 }, identity.name),
+      box({ color: colors.muted }, profileByLocale[locale].role),
+    ),
+    box({ color: colors.muted }, "hanip.dev"),
+  );
+}
+
+async function render(...children: ReactNode[]): Promise<Buffer> {
+  const { fonts } = await loadAssets();
+  const tree = box(
+    {
+      width: WIDTH,
+      height: HEIGHT,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.paper,
+      fontFamily: "Inter",
+      letterSpacing: "-0.01em",
+    },
+    box(
+      {
+        // Satori sizes boxes as content-box, so the inset is taken off the size
+        // rather than added as padding.
+        width: WIDTH - INSET * 2,
+        height: HEIGHT - INSET * 2,
+        flexDirection: "column",
+        justifyContent: "space-between",
+      },
+      ...children,
+    ),
+  );
+
+  const svg = await satori(tree, { width: WIDTH, height: HEIGHT, fonts });
+  return sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toBuffer();
+}
+
+// The landing intro, word by word so names can carry their logo mark and underline.
+export async function generateHomeOgImage(locale: Locale): Promise<Buffer> {
+  const { marks } = await loadAssets();
+  const fontSize = 40;
+  const markSize = Math.round(fontSize * 0.9);
+  const parts = profileByLocale[locale].hero.introduction.split(
+    /(Hanif|Xenith|Supernala)/,
+  );
+  const words: ReactNode[] = [];
+
+  parts.forEach((part, index) => {
+    if (index % 2 === 0) {
+      // Punctuation right after a name stays glued to it, like inline text.
+      const text = index > 0 ? part.replace(/^\S+/, "") : part;
+      for (const plain of text.split(/\s+/).filter(Boolean)) {
+        words.push(word(plain, fontSize));
+      }
+      return;
+    }
+
+    const trailing = parts[index + 1]?.match(/^\S+/)?.[0];
+    const mark = marks[part];
+    words.push(
+      box(
+        { alignItems: "flex-end" },
+        mark
+          ? createElement("img", {
+              src: mark,
+              width: markSize,
+              height: markSize,
+              style: {
+                marginRight: Math.round(fontSize * 0.25),
+                marginBottom: Math.round(fontSize * 0.22),
+                objectFit: "contain",
+              },
+            })
+          : null,
+        word(part, fontSize, true),
+        trailing ? word(trailing, fontSize) : null,
+      ),
+    );
+  });
+
+  return render(
+    header(locale, 30),
+    box(
+      {
+        width: WIDTH - INSET * 2,
+        flexWrap: "wrap",
+        alignItems: "flex-end",
+        columnGap: Math.round(fontSize * 0.27),
+        rowGap: Math.round(fontSize * 0.1),
+        color: colors.muted,
+        fontSize,
+        lineHeight: 1.25,
+      },
+      ...words,
+    ),
+  );
+}
+
+interface PostOgImageOptions {
   title: string;
   description: string;
-  eyebrow: string;
-  footer?: string;
-  tags?: readonly string[];
-  variant?: "home" | "post";
+  publishedAt: Date;
+  locale: Locale;
+  tags: readonly string[];
 }
 
-function escapeXml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&apos;");
-}
-
-function wrapText(
-  value: string,
-  maxCharacters: number,
-  maxLines: number,
-): string[] {
-  const words = value.trim().split(/\s+/);
-  const lines: string[] = [];
-  let line = "";
-  let truncated = false;
-
-  for (const word of words) {
-    const candidate = line ? `${line} ${word}` : word;
-    if (candidate.length <= maxCharacters || !line) {
-      line = candidate;
-      continue;
-    }
-
-    if (lines.length === maxLines - 1) {
-      truncated = true;
-      break;
-    }
-
-    lines.push(line);
-    line = word;
-  }
-
-  if (line && lines.length < maxLines) lines.push(line);
-
-  if (truncated) {
-    lines[lines.length - 1] =
-      `${lines[lines.length - 1].replace(/[.,;:!?]?$/, "")}…`;
-  }
-
-  return lines;
-}
-
-function textLines(
-  lines: string[],
-  x: number,
-  y: number,
-  lineHeight: number,
-): string {
-  return lines
-    .map(
-      (line, index) =>
-        `<tspan x="${x}" y="${y + index * lineHeight}">${escapeXml(line)}</tspan>`,
-    )
-    .join("");
-}
-
-export async function generateOgImage({
+// The post header: title in ink, description and meta muted.
+export async function generatePostOgImage({
   title,
   description,
-  eyebrow,
-  footer = "HANIPCODE.COM",
-  tags = [],
-  variant = "post",
-}: OgImageOptions): Promise<Buffer> {
-  const titleSize = title.length > 105 ? 56 : title.length > 72 ? 64 : 74;
-  const titleLines = wrapText(title, title.length > 105 ? 34 : 29, 4);
-  const descriptionLines = wrapText(description, 74, 2);
-  const titleY = variant === "home" ? 192 : 184;
-  const titleLineHeight = Math.round(titleSize * 1.02);
-  const descriptionY = titleY + titleLines.length * titleLineHeight + 42;
-  const tagText = tags.slice(0, 4).join("  /  ");
+  publishedAt,
+  locale,
+  tags,
+}: PostOgImageOptions): Promise<Buffer> {
+  const titleSize = title.length > 80 ? 48 : title.length > 48 ? 58 : 68;
 
-  const svg = `
-    <svg width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" xmlns="http://www.w3.org/2000/svg">
-      <rect width="${WIDTH}" height="${HEIGHT}" fill="#121612" />
-      <g opacity="0.14" stroke="#ebe7dc" stroke-width="1">
-        <line x1="80" y1="0" x2="80" y2="630" />
-        <line x1="360" y1="0" x2="360" y2="630" />
-        <line x1="640" y1="0" x2="640" y2="630" />
-        <line x1="920" y1="0" x2="920" y2="630" />
-        <line x1="1120" y1="0" x2="1120" y2="630" />
-      </g>
-      <rect x="80" y="68" width="1040" height="1" fill="#ebe7dc" opacity="0.28" />
-      <rect x="80" y="560" width="1040" height="1" fill="#ebe7dc" opacity="0.28" />
-      <circle cx="1030" cy="170" r="118" fill="none" stroke="#315b52" stroke-width="34" opacity="0.68" />
-      <circle cx="1092" cy="112" r="12" fill="#d5a064" />
-
-      <text x="80" y="48" fill="#ebe7dc" font-family="Arial, sans-serif" font-size="16" font-weight="700" letter-spacing="2">MUHAMMAD HANIF</text>
-      <text x="1120" y="48" text-anchor="end" fill="#aaa99f" font-family="Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="2">${escapeXml(footer)}</text>
-      <text x="80" y="126" fill="#d5a064" font-family="monospace" font-size="18" letter-spacing="2">${escapeXml(eyebrow.toUpperCase())}</text>
-
-      <text fill="#ebe7dc" font-family="Georgia, 'Times New Roman', serif" font-size="${titleSize}" font-weight="700" letter-spacing="-2">
-        ${textLines(titleLines, 80, titleY, titleLineHeight)}
-      </text>
-
-      <text fill="#aaa99f" font-family="Arial, sans-serif" font-size="25" font-weight="400">
-        ${textLines(descriptionLines, 80, descriptionY, 36)}
-      </text>
-
-      <text x="80" y="603" fill="#d5a064" font-family="monospace" font-size="14" letter-spacing="1.5">${escapeXml(tagText.toUpperCase())}</text>
-    </svg>
-  `;
-
-  return sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toBuffer();
+  return render(
+    header(locale, 30),
+    box(
+      { flexDirection: "column" },
+      box(
+        {
+          display: "block",
+          color: colors.ink,
+          fontSize: titleSize,
+          fontWeight: 500,
+          letterSpacing: "-0.025em",
+          lineHeight: 1.12,
+          lineClamp: 3,
+        },
+        title,
+      ),
+      box(
+        {
+          display: "block",
+          marginTop: 22,
+          color: colors.muted,
+          fontSize: 32,
+          lineHeight: 1.4,
+          lineClamp: 2,
+        },
+        description,
+      ),
+      box(
+        { marginTop: 34, gap: 28, color: colors.muted, fontSize: 26 },
+        box({}, formatDate(publishedAt, locale)),
+        tags.length > 0 ? box({}, tags.slice(0, 4).join(", ")) : null,
+      ),
+    ),
+  );
 }
